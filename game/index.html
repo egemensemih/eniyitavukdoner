@@ -151,8 +151,8 @@ html.full .caption { display: none; }
 .pbig { display: flex; align-items: center; gap: 12px; margin: 2px 0 10px; }
 .pbig b { font-size: 34px; font-weight: 700; letter-spacing: -.02em; }
 .pbig .pst i { width: 20px; height: 20px; }
-.warn { margin: 5px 0 0 34px; justify-self: start; font-size: 11px; font-weight: 600; color: var(--bad); background: var(--bad-l); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
-.warn.hot { color: #fff; background: var(--bad); animation: hot 1.1s ease-in-out infinite alternate; }
+.money .warn { margin: 5px 0 0 34px; justify-self: start; font-size: 11px; font-weight: 600; color: var(--bad); background: var(--bad-l); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.money .warn.hot { color: #fff; background: var(--bad); animation: hot 1.1s ease-in-out infinite alternate; }
 @keyframes hot { from { opacity: .78; } to { opacity: 1; } }
 
 /* akış zinciri: silo → besi → dolap → tezgâh */
@@ -560,7 +560,7 @@ html.full .caption { display: none; }
 .game[data-mode="short"] .due .ds, .game[data-mode="tall"] .due .ds { display: inline; }
 .game[data-mode="short"] .weeks { gap: 2px; }
 .game[data-mode="short"] .weeks i { width: 6px; }
-.game[data-mode="short"] .warn { margin-left: 0; margin-top: 6px; justify-self: stretch; text-align: center; white-space: normal; }
+.game[data-mode="short"] .money .warn { margin-left: 0; margin-top: 6px; justify-self: stretch; text-align: center; white-space: normal; }
 .game[data-mode="short"] .chain { flex-direction: column; align-items: stretch; border-radius: 16px; padding: 4px; }
 .game[data-mode="short"] .chain .ar { display: none; }
 .game[data-mode="short"] .chip { padding: 7px 8px; border-radius: 12px; gap: 7px; }
@@ -631,7 +631,7 @@ html.full .caption { display: none; }
 .game[data-mode="tall"] .money .meta, .game[data-mode="tall"] .due { padding-left: 30px; }
 .game[data-mode="tall"] .pz { margin-left: 30px; padding: 2px 8px 2px 6px; font-size: 11px; } .game[data-mode="tall"] .pst i { width: 9px; height: 9px; }
 .game[data-mode="tall"] .due { font-size: 10.5px; }
-.game[data-mode="tall"] .warn { margin-left: 30px; }
+.game[data-mode="tall"] .money .warn { margin-left: 30px; }
 .game[data-mode="tall"] .ctrl { top: calc(8px + var(--st)); right: calc(8px + var(--sr)); gap: 6px; }
 .game[data-mode="tall"] .seg button { min-width: 34px; height: 32px; padding: 0 6px; }
 .game[data-mode="tall"] .ib { width: 38px; height: 38px; }
@@ -1013,7 +1013,7 @@ img.kar { display: block; flex: none; border-radius: 50%; }
 .game[data-mode="tall"] .pz .pst { display: none; }
 .game[data-mode="tall"] .pz::before { content: '★'; color: #F5B400; font-size: 12px; }
 .game[data-mode="tall"] .pz.uz { display: none; }
-.game[data-mode="tall"] .warn { position: absolute; left: 8px; top: calc(100% + 4px); margin: 0; }
+.game[data-mode="tall"] .money .warn { position: absolute; left: 8px; top: calc(100% + 4px); margin: 0; }
 .game[data-mode="tall"] .ctrl { top: calc(6px + var(--st)); right: calc(6px + var(--sr)); height: var(--tb); gap: 6px; }
 .game[data-mode="tall"] .seg { height: var(--tb); align-items: center; padding: 0 5px; border-radius: 16px; }
 .game[data-mode="tall"] .seg button { min-width: 36px; height: 40px; padding: 0 5px; border-radius: 12px; }
@@ -1050,6 +1050,10 @@ img.kar { display: block; flex: none; border-radius: 50%; }
 .game[data-mode="tall"] .coach p { font-size: 15px; }
 .game[data-mode="tall"] .coach p.cl { font-size: 13.5px; }
 .game[data-mode="tall"] .coach .cbt button { padding: 10px 18px; font-size: 14px; }
+.coach.mini { grid-template-columns: 1fr auto; padding: 8px 8px 8px 14px; }
+.coach.mini p.cl { grid-column: 1; margin: 0; font-size: 14.5px; }
+.coach.mini .cbt { grid-column: 2; margin: 0; }
+.coach.mini .cbt button { padding: 9px 14px; }
 .game[data-mode="tall"] .pausetag { top: calc(6px + var(--tb) + 10px + var(--st)); bottom: auto; }
 .game[data-mode="tall"] .talk { max-width: calc(100% - 24px); }
 /* çok kısa dikey ekran (küçük telefon, tarayıcı çubukları açık) */
@@ -1134,29 +1138,39 @@ img.kar { display: block; flex: none; border-radius: 50%; }
 .game[data-mode="tall"] .thead { font-size: 36px; }
 .game[data-mode="tall"] .screen.title .lead { font-size: 14px; }
 .game[data-mode="short"] .screen.title { place-items: center; }
-.game[data-mode="short"] .screen.title .in { grid-template-columns: 1fr 1fr; gap: 18px; align-items: center; }
-.game[data-mode="short"] .screen.title .tcol { display: grid; grid-template-columns: 1fr; }
-.game[data-mode="short"] .thead { font-size: 28px; }
+.game[data-mode="short"] .screen.title .in { grid-template-columns: 1fr; width: min(860px, 100%); align-items: center; }
+.game[data-mode="short"] .screen.title .tcol { display: grid; grid-template-columns: 1fr minmax(300px, 380px); column-gap: 28px; align-items: center; }
+.game[data-mode="short"] .screen.title .tform { margin-top: 0; }
+.game[data-mode="short"] .thead { font-size: 30px; }
 .game[data-mode="short"] .screen .kicker { margin-top: 10px; }
-.game[data-mode="short"] .screen.title .lead { display: none; }
+.game[data-mode="short"] .screen.title .lead { margin-top: 6px; font-size: 13px; line-height: 1.45; max-width: 400px; }
 .game[data-mode="short"] .tkar { margin-top: 8px; } .game[data-mode="short"] .tkar .tks img { width: 38px; height: 38px; }
-.game[data-mode="short"] .tform { margin-top: 10px; padding: 12px; }
+.game[data-mode="short"] .tform { padding: 12px; }
 .game[data-mode="short"] .btn.big { padding: 11px 16px; font-size: 15px; }
 .game[data-mode="short"] .screen.title .tray { display: none; }
 .tform .tsw .sw { background: #D3D9E5; } .tform .tsw input:checked + .sw { background: var(--good); }
 .tform .tsw .tl b { color: var(--ink); }
 .tform .tsw input:focus-visible + .sw { outline-color: var(--cobalt); }
 /* üretim zinciri */
-.akis { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 6px; counter-reset: ak; }
-.akis li { display: grid; grid-template-columns: 26px minmax(0, 1fr) 30px; gap: 10px; align-items: center; background: var(--fill); border-radius: 14px; padding: 9px 8px 9px 10px; }
-.akis li b { display: block; font-size: 13.5px; font-weight: 700; } .akis li span { display: block; font-size: 13px; line-height: 1.4; color: var(--ink); } .akis li span b { display: inline; }
-.akis li small { display: block; font-size: 12px; color: var(--ink-2); margin-top: 2px; }
-.akis .ak { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 13px; color: #fff; }
-.akis .ak.ok { background: var(--good); } .akis .ak.wr { background: var(--orange); } .akis .ak.bd { background: var(--bad); }
-.akis .go { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--surface); color: var(--cobalt); font: 700 18px/1 var(--f); cursor: pointer; }
+ol.akis { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 6px; counter-reset: ak; }
+ol.akis li { display: grid; grid-template-columns: 26px minmax(0, 1fr) 30px; gap: 10px; align-items: center; background: var(--fill); border-radius: 14px; padding: 9px 8px 9px 10px; }
+ol.akis li b { display: block; font-size: 13.5px; font-weight: 700; } ol.akis li span { display: block; font-size: 13px; line-height: 1.4; color: var(--ink); } .akis li span b { display: inline; }
+ol.akis li small { display: block; font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+ol.akis .ak { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 13px; color: #fff; }
+ol.akis .ak.ok { background: var(--good); } .akis .ak.wr { background: var(--orange); } .akis .ak.bd { background: var(--bad); }
+ol.akis .go { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--surface); color: var(--cobalt); font: 700 18px/1 var(--f); cursor: pointer; }
 .akdar { background: var(--cobalt-l); border-radius: 14px; padding: 10px 12px; margin-bottom: 4px; } .akdar p { margin: 3px 0 0; font-size: 13.5px; line-height: 1.45; }
 /* sahnenin zemini: düz lacivert yerine ortası hafif kobalt ışıklı derinlik */
 .game { background-color: var(--scene); background-image: radial-gradient(90% 70% at 50% 45%, rgba(53, 88, 218, .42) 0%, rgba(35, 64, 184, .16) 45%, rgba(8, 14, 40, .0) 70%), linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(0, 0, 0, .18)); }
+.game[data-mode="short"] .pz.uz { display: none; }
+/* telefonda tarayıcı çubukları açıkken de alt bant görünsün: görünen yükseklik (dvh) */
+html.full, html.full body { height: 100%; height: 100dvh; }
+html.full .game { height: 100%; height: 100dvh; }
+/* yatay telefon: franchise vitrini daha kısa, yol ve şubeler daha erken görünür */
+.game[data-mode="short"] .frhero { padding: 10px 12px 8px; gap: 6px; }
+.game[data-mode="short"] .frhero .frmap { max-height: 104px; }
+.game[data-mode="short"] .frhero .fleg { display: none; }
+.game[data-mode="short"] .frhero .fbig { font-size: 22px; }
 </style>
 </head>
 <body>
@@ -1214,11 +1228,13 @@ img.kar { display: block; flex: none; border-radius: 50%; }
   <div class="screen title" id="titleScreen">
     <div class="in">
       <div class="tcol">
+        <div class="tintro">
         <div class="brand"><svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#2340B8"/><rect x="30.5" y="8" width="3" height="48" rx="1.5" fill="#FFD500"/><path d="M19 15h26l-4 34H23z" fill="#fff"/><path d="M19.6 20h24.8l-.5 4.5H20.1zM20.8 30h22.4l-.5 4.5H21.3zM22 40h20l-.5 4.5H22.5z" fill="#FF6A00"/></svg><span class="wm">eniyitavukdoner<b>.com</b></span></div>
         <span class="kicker">Denedik ekibinden bir oyun</span>
         <h1 class="thead">Kendi dönercini aç.</h1>
         <p class="lead">Türkiye’nin en iyi tavuk dönerini arıyoruz. Bu kez dükkân senin: yemi yetiştir, tavuğu büyüt, şişi diz, en iyisini sen yap.</p>
         <div class="tkar" id="tKar" aria-hidden="true"></div>
+        </div>
         <div class="tform">
           <label for="inName">Dükkânının adı</label>
           <input id="inName" maxlength="22" value="Benim Dönerim" autocomplete="off" spellcheck="false" placeholder="Dükkânının adı" enterkeyhint="go">
@@ -1247,7 +1263,7 @@ img.kar { display: block; flex: none; border-radius: 50%; }
     </div>
   </div>
 </div>
-<div class="caption"><span><b>eniyitavukdoner.com</b> · döner oyunu · sürüm 17.1</span><span>Oyun kendiliğinden kaydedilir</span></div>
+<div class="caption"><span><b>eniyitavukdoner.com</b> · döner oyunu · sürüm 18</span><span>Oyun kendiliğinden kaydedilir</span></div>
 </div>
 
 <script>(function(){var e=window.self!==window.top,m=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<820);if(e)document.body.classList.add('embed');if(e||m)document.documentElement.classList.add('full');})();</script>
@@ -1676,9 +1692,11 @@ function arrivalRate() { return working('kasa').length && !isClosed() ? (C.shop.
 function orderRate() { return S.shop.paket && working('kurye').length && !isClosed() ? (C.shop.paket.base + campaignAdd('paket')) * puanMult() * priceMult() * shopMult() * sezonMult('paket') : 0; }
 function stationSpeed(kind, w) {
   if (!w) return 0;
-  if (w.robot) return C.month / C.shop.tRobot;
-  if (w.kiosk) return C.month / C.shop.tKiosk;
-  return C.shop.speed[w.mood] * (w.hiz && S.t < w.hiz ? 1.25 : 1) * C.month / (kind === 'ocak' ? C.shop.tUsta : C.shop.tKasa);
+  // 0,86: şiş takma, yürüme, paket hazırlama gibi aralar (ölçülen gerçek hızla tahmin aynı çıksın)
+  const EFF = 0.86;
+  if (w.robot) return EFF * C.month / C.shop.tRobot;
+  if (w.kiosk) return EFF * C.month / C.shop.tKiosk;
+  return EFF * C.shop.speed[w.mood] * (w.hiz && S.t < w.hiz ? 1.25 : 1) * C.month / (kind === 'ocak' ? C.shop.tUsta : C.shop.tKasa);
 }
 // aylık tahminler (göstergeler ve yöneticiler için, ekran birimiyle)
 function forecast() {
@@ -1816,7 +1834,8 @@ function kitchenStep(dt) {
   S.hungry = fed < 0.999 && ch.length > 0;
   // büyüme, açlık, hastalık
   const n = ch.length, healthy = ch.filter(c => !c.sick);
-  const riskRate = (K.risk + K.crowd * Math.max(0, n - 8)) * (S.vet ? K.vet.risk : 1) * (S.ek && S.ek.yem ? C.ek.yem.risk : 1);
+  // ilk iki ay hastalık çıkmaz: yeni başlayan önce düzeni öğrensin
+  const riskRate = S.t < C.month * 2 ? 0 : (K.risk + K.crowd * Math.max(0, n - 8)) * (S.vet ? K.vet.risk : 1) * (S.ek && S.ek.yem ? C.ek.yem.risk : 1);
   const spreadRate = K.spread * (S.vet ? K.vet.spread : 1);
   for (const c of ch) {
     if (c.sick) {
@@ -2612,8 +2631,8 @@ const A = {
   talk(kind, i) {
     const w = S.shop[kind] && S.shop[kind][i]; if (!w || isMachine(w) || w.cd > 0 || w.mood >= 3) return false;
     w.cd = C.shop.talkCool;
-    if (true) { w.mood++; w.yawn = 0; say(w, pick(WORDS.talkGood), true); ev('talk', { kind, i, good: true }); }
-    else { say(w, w.mood >= 3 ? 'Zaten keyfim yerinde!' : pick(WORDS.talkMeh), w.mood >= 3); ev('talk', { kind, i, good: false }); }
+    // teşekkür hep iyi gelir: keyif bir basamak artar ve iki ay kolay kolay düşmez
+    w.mood = Math.min(3, w.mood + 1); w.yawn = 0; w.keyif = Math.max(w.keyif || 0, S.t + C.month * 2); say(w, pick(WORDS.talkGood), true); ev('talk', { kind, i, good: true });
     return true;
   },
   // maaşına zam: kalıcı olarak pahalanır ama uzun süre keyfi düşmez
@@ -2700,6 +2719,7 @@ const MANAGERS = {
   shop: { name: 'Selim', role: 'Dükkân müdürü' },
   hq: { name: 'Leyla', role: 'Genel müdür yardımcısı' },
 };
+const KUYRUK = { t: -99, usta: false, kasa: false };
 function issues() {
   const out = { farm: [], kitchen: [], shop: [], hq: [] }, f = forecast();
   // go: "Göster" ile açılacak yer — bölüm, nesne ve kartta parlayacak düğme
@@ -2730,14 +2750,14 @@ function issues() {
   if (S._siloFull && S.t - S._siloFull < 10 && f.pors < f.demand) push('farm', 'silodolu', 'Silo dolu, yem bol. Müşteri döneri bekliyor: kümesteki piliç sayısını artırabiliriz.', 1, kumes[0] ? { sec: 'farm', hit: 'tile:' + kumes[0].id } : buyTile('kumes'));
   // mutfak
   const sick = sickCount();
-  if (sick && !S.vet) push('kitchen', 'hasta', `${fmtK(sick)} hasta tavuk var! Veteriner tutalım; yoksa hastalık ötekilere bulaşır.`, 2, { sec: 'kitchen', hit: 'besi', act: 'Veteriner tut' });
+  if (sick && !S.vet) { const sik = S.totals.months >= 6 && (S.m.olum || 0) + sick >= 3; push('kitchen', 'hasta', sik ? `${fmtK(sick)} hasta tavuk var ve hastalık sık çıkıyor. Kadrolu veteriner tutalım; uzun vadede daha ucuz.` : `${fmtK(sick)} hasta tavuk var. Hemen ilaç verelim; yoksa hastalık ötekilere bulaşır.`, 2, { sec: 'kitchen', hit: 'besi', act: sik ? 'Veteriner tut' : 'Bu seferlik ilaç ver' }); }
   if (S.karantina && S.t < S.karantina) push('farm', 'karantina', 'Kuş gribi karantinası sürüyor; kümese civciv gelmiyor. Karantina bitince üretim yeniden başlar.', 1);
   if (S.feedBuy && S._feedBuy && S.t - S._feedBuy < 3) push('kitchen', 'disyem', `Silo boş; dışarıdan pahalı yem alıyoruz (çuvalı ${fmtTL(C.kitchen.feedPrice)}). Çiftlikte bir tarla daha kurmak çok daha ucuz.`, 1, buyTile('tarla'));
   else if (S.silo <= 0 && S.chickens.length) push('kitchen', 'yemyok', 'Silo bomboş; tavuklar aç kalıyor! Çiftlikte yem tarlası kur.', 2, buyTile('tarla'));
   else if (S.silo < f.eat * 0.25 && S.chickens.length && f.yem < f.eat) push('kitchen', 'yemaz', 'Siloda yem azaldı. Çiftlikte bir tarla daha kurmazsak tavuklar aç kalacak.', 1, buyTile('tarla'));
   if (S.chickens.length < 3 && !kumes.length) push('kitchen', 'tavukaz', 'Besi alanında neredeyse tavuk kalmadı. Çiftlikte kümes alanı kur.', 2, buyTile('kumes'));
-  else if (S.chickens.length < 3) push('kitchen', 'tavukaz', 'Besi alanında az tavuk var; yakında şiş azalacak. Kümesteki piliç sayısını artır.', 1, { sec: 'farm', hit: 'tile:' + kumes[0].id });
-  if (S.kesimWait > 0 && S.fridge.length + S.kesim.length + S.belt.length >= fridgeCap()) push('kitchen', 'dolapdolu', f.ustaCap < f.demand * 0.95 ? `Şiş dolabı dolu; ${fmtK(S.kesimWait)} tavuk kesim bekliyor. Döner kesmeye usta yetişmiyor: dükkâna bir usta daha alalım.` : `Şiş dolabı dolu; ${fmtK(S.kesimWait)} tavuk kesim bekliyor. Müşteriden çok tavuk yetiştiriyoruz: bir kampanya açabilir ya da kümesteki piliç sayısını azaltabiliriz.`, 1, f.ustaCap < f.demand * 0.95 && slot('ocak') >= 0 ? at('ocak', slot('ocak'), 'Usta al') : { sec: 'hq', hit: 'oda:pazar' });
+  else if (S.chickens.length < 3) { const kt = kumes.find(t => t.dens < C.farm.maxDens); push('kitchen', 'tavukaz', kt ? 'Besi alanında az tavuk var; yakında şiş azalacak. Kümesteki piliç sayısını artıralım.' : 'Besi alanında az tavuk var; kümeslerimiz dolu. Yeni bir kümes alanı kuralım.', 1, kt ? { sec: 'farm', hit: 'tile:' + kt.id, act: 'Piliç sayısı' } : buyTile('kumes')); }
+  if (S.kesimWait > 0 && S.fridge.length + S.kesim.length + S.belt.length >= fridgeCap()) { if (f.ustaCap < f.demand * 0.95) push('kitchen', 'dolapdolu', `Şiş dolabı dolu; ${fmtK(S.kesimWait)} tavuk kesim bekliyor. Döner kesmeye usta yetişmiyor: dükkâna bir usta daha alalım.`, 1, slot('ocak') >= 0 ? at('ocak', slot('ocak'), 'Usta al') : { sec: 'shop', hit: 'menu', act: 'Fiyatı artır' }); else if (f.pors > f.demand * 1.05) push('kitchen', 'dolapdolu', `Şiş dolabı dolu; ${fmtK(S.kesimWait)} tavuk kesim bekliyor. Müşteriden çok tavuk yetiştiriyoruz: ${isOpen('kampanya') ? 'bir kampanya açabilir ya da ' : ''}kümesteki piliç sayısını azaltabiliriz.`, 1, isOpen('kampanya') ? { sec: 'hq', hit: 'oda:pazar' } : (kumes[0] ? { sec: 'farm', hit: 'tile:' + kumes[0].id } : null)); }
   // dükkân
   const kasa = staffed('kasa'), ocak = staffed('ocak');
   if (!kasa.length) push('shop', 'nokasa', 'Kasada kimse yok, müşteri içeri girmiyor. Boş kasaya bir kasiyer al.', 2, at('kasa', slot('kasa'), 'Kasiyer al'));
@@ -2754,22 +2774,29 @@ function issues() {
   if (S.rival && rivalMult() < 0.97) push('shop', 'rakip', 'Karşıya yeni bir dönerci açıldı; müşterinin bir kısmı oraya gidiyor. Bir kampanya açabilirsin.', 1, { sec: 'hq', hit: 'oda:pazar' });
   if (S.infl > 1.01 && S.price < priceRef() * 0.93) push('shop', 'ucuz', `Enflasyondan sonra herkes zam yaptı; müşteri ₺${r10(priceRef())} civarına alıştı. Bizim fiyat ise ₺${S.price}; artırabilirsin.`, 1, { sec: 'shop', hit: 'menu', act: 'Fiyatı artır' });
   const waiting = SH.cust.filter(c => c.st === 'q' || c.st === 'in').length;
-  if (kasa.length && ocak.length && waiting >= kasa.length * 4) {
+  // kuyruk anlık dalgalanır: bir kez uzadıysa uyarı birkaç saniye sabit kalsın (çubuk titremesin)
+  if (S.t < KUYRUK.t) KUYRUK.t = -99;
+  if (kasa.length && ocak.length && waiting >= kasa.length * 4) { KUYRUK.t = S.t; KUYRUK.usta = SH.tray <= 1 && S.fridge.length > 0; KUYRUK.kasa = SH.tray > 1; }
+  if (kasa.length && ocak.length && S.t - KUYRUK.t < 8) {
     const tired = ws => ws.find(w => !isMachine(w) && w.mood <= 1);
-    if (SH.tray <= 1 && S.fridge.length > 0) {
+    if (KUYRUK.usta && S.fridge.length > 0) {
       const tw = tired(ocak);
-      if (slot('ocak') >= 0) push('shop', 'kuyrukusta', 'Kuyruk uzuyor çünkü döner yetişmiyor. Boş ocağa bir usta al.', 2, at('ocak', slot('ocak'), 'Usta al'));
+      if (slot('ocak') >= 0) { if (f.ustaCap < Math.min(f.demand, f.pors) * 1.05) push('shop', 'kuyrukusta', 'Kuyruk uzuyor çünkü döner kesmeye usta yetişmiyor. Boş ocağa bir usta alalım.', 1, at('ocak', slot('ocak'), 'Usta al')); }
       else if (tw) push('shop', 'kuyrukyorgun', 'Kuyruk uzuyor; ustalar yoruldu ve yavaşladı. Prim verirsen toparlanırlar.', 1, at('ocak', SH.ocak.indexOf(tw), 'Prim ver'));
       else if (S.price < priceSoft()) push('shop', 'kuyrukdolu', 'Bütün ocaklar çalışıyor ama döner yine yetişmiyor. Fiyatı biraz artırırsan kuyruk kısalır, kâr artar.', 1, { sec: 'shop', hit: 'menu', act: 'Fiyatı artır' });
-    } else if (SH.tray > 1) {
+    } else if (KUYRUK.kasa) {
       const tw = tired(kasa);
-      if (slot('kasa') >= 0) push('shop', 'kuyrukkasa', 'Kuyruk uzuyor çünkü kasalar yetişmiyor. Boş kasaya bir kasiyer al.', 2, at('kasa', slot('kasa'), 'Kasiyer al'));
+      if (slot('kasa') >= 0) { if (f.kasaCap < f.demand * 1.05) push('shop', 'kuyrukkasa', 'Kuyruk uzuyor çünkü kasalar yetişmiyor. Boş kasaya bir kasiyer alalım.', 1, at('kasa', slot('kasa'), 'Kasiyer al')); }
       else if (tw) push('shop', 'kuyrukyorgun', 'Kuyruk uzuyor; kasiyerler yoruldu ve yavaşladı. Prim verirsen toparlanırlar.', 1, at('kasa', SH.kasa.indexOf(tw), 'Prim ver'));
       else if (S.price < priceSoft()) push('shop', 'kuyrukdolu', 'Bütün kasalar çalışıyor ama kuyruk yine uzun. Fiyatı biraz artırırsan kuyruk kısalır, kâr artar.', 1, { sec: 'shop', hit: 'menu', act: 'Fiyatı artır' });
     }
   }
   if ((S.kir || 0) >= 0.25) push('shop', 'kir', `Dükkân kirlendi; müşteri ${Math.round((1 - kirMult()) * 100)}% azaldı ve azalmaya devam ediyor. Bakım yaptır.`.replace(/(\d+)%/, '%$1'), 2, { sec: 'shop', hit: 'mgr:shop' });
-  if (S.fines.turned.length >= 4) push('shop', 'kapikuyruk', 'Kapının önünde kuyruk taşıyor; bekleyemeyen müşteri geri dönüyor.', 1, slot('kasa') >= 0 ? at('kasa', slot('kasa'), 'Kasiyer al') : { sec: 'shop', hit: 'menu', act: 'Fiyatı artır' });
+  if (S.fines.turned.length >= 4) {
+    // geri dönen müşteri: en dar yeri söyle
+    const kd = f.kasaCap < f.demand * 0.98 && slot('kasa') >= 0, ud = f.ustaCap < Math.min(f.demand, f.pors) * 0.98 && slot('ocak') >= 0;
+    push('shop', 'kapikuyruk', kd ? 'Kapıda kuyruk taşıyor; kasalar yetişmiyor. Bir kasiyer daha alalım.' : ud ? 'Kapıda kuyruk taşıyor; döner kesmeye usta yetişmiyor. Bir usta daha alalım.' : 'Kapıda kuyruk taşıyor; bekleyemeyen müşteri geri dönüyor. Fiyatı biraz artırırsak kuyruk kısalır, kâr artar.', 1, kd ? at('kasa', slot('kasa'), 'Kasiyer al') : ud ? at('ocak', slot('ocak'), 'Usta al') : { sec: 'shop', hit: 'menu', act: 'Fiyatı artır' });
+  }
   if (!S.fridge.length && ocak.every(w => w.cone <= 0)) push('shop', 'sisyok', f.pors < f.demand ? 'Şiş bitti! Müşteriye yetecek kadar tavuk yetişmiyor: kümeste piliç sayısını artıralım ya da yeni kümes kuralım.' : 'Şiş bitti; tavuklar besi alanında büyüyor, yeni şişler birkaç gün içinde gelir.', f.pors < f.demand ? 2 : 1, buyTile('kumes') || { sec: 'farm', hit: 'tile:' + (kumes[0] ? kumes[0].id : 0) });
   else if (S.fridge.length <= 1 && ocak.length && SH.ocak.some(w => w && w.cone <= 2) && f.pors < f.demand) push('shop', 'sisaz', 'Dolapta şiş azaldı. Çiftlikten gelen tavuk yetmezse satış durur.', 1, buyTile('kumes'));
   if (SH.paket && !staffed('kurye').length) push('shop', 'nokurye', 'Paket servis kuruldu ama kurye yok. Paket tezgâhından bir kurye al.', 1, { sec: 'shop', hit: 'paket', act: 'Kurye al' });
@@ -2783,12 +2810,14 @@ function issues() {
   // boşta duran çalışan: aynı işte başkası varsa çıkarmak para kazandırır
   for (const k of ['ocak', 'kasa', 'kurye']) {
     const ws = staffed(k); if (ws.length < 2) continue;
-    const idle = ws.find(w => !isMachine(w) && w.busy < 0.2 && S.t - w.hired > 40);
+    // yalnız iş gerçekten azsa: şiş varken boşta ve o kişi olmadan da kapasite yetiyor
+    const cap = k === 'ocak' ? f.ustaCap : k === 'kasa' ? f.kasaCap : Infinity, need = k === 'ocak' ? Math.min(f.demand, f.pors) : f.demand;
+    const idle = S.fridge.length > 1 && cap * (ws.length - 1) / ws.length >= need * 1.15 && ws.find(w => !isMachine(w) && w.busy < 0.2 && S.t - w.hired > 40);
     const risky = S.fines.fired.filter(t => S.t - t < C.fine.suit.win * C.month).length >= C.fine.suit.n - 1;
-    if (idle) push('shop', 'bos' + k, `${idle.name} neredeyse hiç iş yapmıyor. Çıkarırsan ayda ${fmtTL(wageOf(idle.role))} kazanırsın${risky ? '; ama son zamanlarda çok kişi çıkardın, biraz bekle yoksa dava açarlar' : ''}.`, 1, risky ? null : at(k, SH[k].indexOf(idle), 'İşten çıkar'));
+    if (idle) push('shop', 'bos' + k, `${idle.name} şu an pek iş yapmıyor; ${k === 'ocak' ? 'ustalar' : k === 'kasa' ? 'kasalar' : 'kuryeler'} fazlasıyla yetiyor. İstersen yollarınızı ayırıp ayda ${fmtTL(wageOf(idle.role))} tasarruf edebilirsin${risky ? '; ama son zamanlarda birkaç kişiyle yollarını ayırdın, biraz beklemek iyi olur' : ''}.`, 1, risky ? null : at(k, SH[k].indexOf(idle), 'İşten çıkar'));
   }
   const sad = people().filter(w => w.mood <= 1);
-  if (sad.length) { const w = sad[0], k = ['ocak', 'kasa', 'kurye'].find(k => SH[k].includes(w)); push('shop', 'mutsuz', `${sad.map(w => w.name).join(', ')} çok yoruldu. Prim ver; yoksa işi bırakabilir.`, sad.some(w => w.mood === 0) ? 2 : 1, at(k, SH[k].indexOf(w), 'Prim ver')); }
+  if (sad.length) { const w = sad[0], k = ['ocak', 'kasa', 'kurye'].find(k => SH[k].includes(w)); push('shop', 'mutsuz', `${sad.map(w => w.name).join(', ')} çok yoruldu. Bir teşekkür iyi gelir; iş çok yoğunsa yanına bir kişi daha alalım.`, sad.some(w => w.mood === 0) ? 2 : 1, at(k, SH[k].indexOf(w), w.cd > 0 ? 'Prim ver' : 'Teşekkür et')); }
   // genel merkez
   const lim = creditLimit(), after = S.cash - accTotal();
   const fin = { sec: 'hq', hit: 'oda:finans' };
@@ -5266,7 +5295,7 @@ function card(id) {
     },
     actions: () => [
       ekAct('yem', `daha az hastalık · ★ +${fmtPuan(C.ek.yem.puan)}`, ekYemAy()),
-      S.siloLv < K.siloCost.length ? { label: 'Siloyu büyüt', sub: `${fmtNum(K.siloCap[S.siloLv + 1])} çuval alır`, icon: 'up', cost: K.siloCost[S.siloLv], tone: 'primary', sound: 'build', run: () => A.upSilo() } : { label: 'Silo en büyük boyutta', icon: 'check', disabled: true },
+      S.siloLv < K.siloCost.length ? { label: 'Siloyu büyüt', sub: `${fmtNum(K.siloCap[S.siloLv + 1])} çuval alır`, icon: 'up', cost: K.siloCost[S.siloLv], sound: 'build', run: () => A.upSilo() } : { label: 'Silo en büyük boyutta', icon: 'check', disabled: true },
     ],
   };
   if (id === 'besi') return {
@@ -5279,18 +5308,18 @@ function card(id) {
       !S.vet ? { label: 'Veteriner tut', sub: `kadrolu · hastalık çok az çıkar · ★ +${fmtPuan(C.puan.vet)}`, icon: 'syringe', cost: vetCost(), per: true, tone: sickCount() ? 'primary' : '', sound: 'heal', run: () => A.hireVet() } : null,
       !S.vet && sickCount() ? { label: 'Bu seferlik ilaç ver', sub: `${fmtK(sickCount())} hasta iyileşir; hastalık yine çıkar`, icon: 'syringe', cost: treatCost(), sound: 'heal', run: () => A.treatAll() } : null,
       S.besiLv >= 3 && S.besiLv < K.besiCost.length && !frOpen() ? { label: 'Besi alanını büyüt', sub: 'otomatik besi: franchise açılınca kurulabilir', icon: 'lock', disabled: true, hint: 'Kilitli', run: () => false } :
-      S.besiLv < K.besiCost.length ? { label: S.besiLv >= 3 ? 'Otomatik besiye geç' : 'Besi alanını büyüt', sub: `${fmtK(K.besiCap[S.besiLv + 1])} tavuk alır`, icon: 'up', cost: K.besiCost[S.besiLv], tone: sickCount() && !S.vet ? '' : 'primary', sound: 'build', run: () => A.upBesi() } : null,
+      S.besiLv < K.besiCost.length ? { label: S.besiLv >= 3 ? 'Otomatik besiye geç' : 'Besi alanını büyüt', sub: `${fmtK(K.besiCap[S.besiLv + 1])} tavuk alır`, icon: 'up', cost: K.besiCost[S.besiLv], tone: !(sickCount() && !S.vet) && S.chickens.length >= besiCap() * 0.85 ? 'primary' : '', sound: 'build', run: () => A.upBesi() } : null,
       S.vet ? { label: 'Veterinerle çalışmayı bırak', sub: `ayda ${fmtTL(vetCost())} kalır; hastalık yine sık çıkar`, icon: 'userx', tone: 'danger', sound: 'bad', run: () => A.fireVet() } : null,
     ].filter(Boolean),
   };
   if (id === 'kesim') return {
     title: 'Kesim hattı', sub: 'Tavuk girer, döner şişi çıkar', icon: 'skewer',
     body: () => kv([['Bir tavuktan', `${fmtNum(porsOf(kesimTarget()))} porsiyon döner`], ['Bu ay kesilen', `${fmtK(S.m.kesim)} tavuk`], ['Hat', S.kesim2 ? 'iki hat çalışıyor' : 'tek hat'], ['Gıda mühendisi', S.muh ? 'her partiyi kontrol ediyor' : 'yok']])
-      + `<p class="hint">${S.ek.zincir ? 'Kesimden dükkâna kadar soğuk zincir: et bir an bile ısınmıyor, her şişin üretim tarihi etiketli. ' : ''}${S.muh ? 'Gıda mühendisimiz her partiyi kontrol ediyor.' : 'Gıda mühendisi olmadan denetimde basit eksikler çıkar ve cezası ağırdır.'}</p>` + lockNote('Hızlı hat', 'kesim'),
+      + `<p class="hint">${S.ek.zincir ? 'Kesimden dükkâna kadar soğuk zincir: et bir an bile ısınmıyor, her şişin üretim tarihi etiketli. ' : ''}${S.muh ? 'Gıda mühendisimiz her partiyi kontrol ediyor.' : 'Gıda mühendisi olmadan denetimde küçük eksikler çıkabilir.'}</p>` + lockNote('Hızlı hat', 'kesim'),
     actions: () => [
-      !S.muh ? { label: 'Gıda mühendisi tut', sub: `denetimde eksik çıkmaz · ★ +${fmtPuan(C.puan.hijyen)}`, icon: 'check', cost: muhCost(), per: true, tone: 'primary', sound: 'hire', run: () => A.hireMuh() } : null,
+      !S.muh ? { label: 'Gıda mühendisi tut', sub: `denetimde eksik çıkmaz · ★ +${fmtPuan(C.puan.hijyen)}`, icon: 'check', cost: muhCost(), per: true, sound: 'hire', run: () => A.hireMuh() } : null,
       ekAct('zincir', `et hiç ısınmaz · ★ +${fmtPuan(C.ek.zincir.puan)}`, px(C.ek.zincir.ay)),
-      S.kesim2 ? null : !frInfra('mutfak') ? { label: 'İkinci kesim hattı', sub: 'franchise merkezi kurulunca açılır · kesim iki katına çıkar', icon: 'lock', disabled: true, hint: 'Kilitli', run: () => false }
+      S.kesim2 ? null : !frInfra('mutfak') ? { label: 'İkinci kesim hattı', sub: 'franchise lojistik deposuyla açılır · kesim iki katına çıkar', icon: 'lock', disabled: true, hint: 'Kilitli', run: () => false }
         : { label: 'İkinci kesim hattı kur', sub: 'aynı anda iki tavuk kesilir; şubelere giden şiş artar', icon: 'skewer', cost: C.buyume.kesim2, tone: 'primary', disabled: S.cash < C.buyume.kesim2, sound: 'build', run: () => A.buyKesim2() },
       !isOpen('kesim') ? lockRow('Hızlı hat', 'kesim') : { label: 'Hızlı hat', sub: S.kesimHizli ? 'kurulu · kesim iki kat hızlı' : 'kesim iki kat hızlı olur', icon: 'zap', cost: S.kesimHizli ? 0 : K.hizliCost, disabled: S.kesimHizli, hint: S.kesimHizli ? 'Kurulu' : '', tone: S.kesimHizli || !S.muh ? '' : 'primary', sound: 'build', run: () => A.upKesim('hizli') },
       S.muh ? { label: 'Gıda mühendisini çıkar', sub: `ayda ${fmtTL(muhCost())} kalır; denetim riski artar`, icon: 'userx', tone: 'danger', sound: 'bad', run: () => A.fireMuh() } : null,
@@ -6190,7 +6219,7 @@ function card(id) {
     body: () => bar('Dolaptaki döner', fridgePors() * KQ, fridgeCap() * porsOf(kesimTarget()) * KQ, PAL.orange, ' porsiyon')
       + kv([['Mutfaktan', `${S.kesim.length + S.belt.length ? 'şiş geliyor' : 'şu an gelen yok'}`], ['Ocaklarda', `${fmtK(S.shop.ocak.reduce((a, w, j) => a + (w ? w.cone : S.shop.cone[j] || 0), 0))} porsiyon`], ['Tezgâhta hazır', `${fmtK(S.shop.tray)} porsiyon`]])
       + `<p class="hint">Şişler merkez mutfaktan gelir. Dolap dolunca mutfak kesimi bekletir; boşalınca ustalar boşta kalır.</p>`,
-    actions: () => [S.fridgeLv < C.kitchen.fridgeCost.length ? { label: S.fridgeLv === C.kitchen.fridgeCost.length - 1 ? 'Soğuk hava deposu kur' : 'Dolabı büyüt', sub: `${C.kitchen.fridgeCap[S.fridgeLv + 1]} şiş alır`, icon: 'box', cost: C.kitchen.fridgeCost[S.fridgeLv], tone: 'primary', sound: 'build', run: () => A.upFridge() } : { label: 'Depo en büyük boyutta', icon: 'check', disabled: true }],
+    actions: () => [S.fridgeLv < C.kitchen.fridgeCost.length ? { label: S.fridgeLv === C.kitchen.fridgeCost.length - 1 ? 'Soğuk hava deposu kur' : 'Dolabı büyüt', sub: `${C.kitchen.fridgeCap[S.fridgeLv + 1]} şiş alır`, icon: 'box', cost: C.kitchen.fridgeCost[S.fridgeLv], tone: S.kesimWait > 0 && S.fridge.length >= fridgeCap() && S.shop.ocak.every(w => w) ? 'primary' : '', sound: 'build', run: () => A.upFridge() } : { label: 'Depo en büyük boyutta', icon: 'check', disabled: true }],
   };
   if (id === 'mgr:shop') return managerCard('shop');
   return null;
@@ -6511,10 +6540,11 @@ function frMapSvg(odak) {
     else s += `<circle cx="${X}" cy="${Y}" r="1.6" fill="rgba(255,255,255,.35)"/>`;
   }
   // yazılar üst üste binmesin: önce önemliler; üst, alt, sağ, sol denenir, sığmayan yazılmaz
-  const box = [], kes = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], fs = 7.6;
+  // noktaların kendisi de dolu sayılır: yazı başka bir şubenin noktasının üstüne düşmesin
+  const box = labs.map(L => [L.x - L.r - 1, L.y - L.r - 1, L.x + L.r + 1, L.y + L.r + 1]), kes = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], fs = 7.6;
   let lab = '';
   for (const L of labs.sort((a, b) => b.pr - a.pr)) {
-    const tw = L.t.length * fs * 0.56, h = fs;
+    const tw = L.t.length * fs * 0.6, h = fs;
     const yer = [[L.x - tw / 2, L.y - L.r - 2 - h, 'middle', L.x, L.y - L.r - 3], [L.x - tw / 2, L.y + L.r + 2, 'middle', L.x, L.y + L.r + h], [L.x + L.r + 3, L.y - h / 2, 'start', L.x + L.r + 3, L.y + h / 2 - 1], [L.x - L.r - 3 - tw, L.y - h / 2, 'end', L.x - L.r - 3, L.y + h / 2 - 1]];
     const ok = yer.find(([x0, y0]) => { const r = [x0, y0, x0 + tw, y0 + h]; return x0 >= 2 && x0 + tw <= W2m - 2 && y0 >= 1 && y0 + h <= H2m - 1 && !box.some(b => kes(r, b)); });
     if (!ok) continue;
@@ -6528,6 +6558,10 @@ let lastWing = null;
 function frame(L) {
   if (lastWing !== frOpen()) { const ilk = lastWing === null; lastWing = frOpen(); if (!ilk && VIEW.sec === 'hq') fitScene(); }
   const sig = CAMPS.map(k => (S.camps[k] ? 1 : 0) + '' + Math.round((S.campLv[k] || 0) * 8)).join('');
+  // odaların boş zemini de tıklanır (masaüstünde boş yere basınca da oda kartı açılsın)
+  const zem = [['pazar', P, 0.05, 0.05, 5.9, 3.9], ['finans', P, 6.05, 0.05, W - 0.05, 3.9], ['kurul', P, 0.05, 4.05, 5.9, D - 0.05]];
+  if (frOpen()) { zem.push(['franchise', Q, 0.05, 0.05, W2 - 0.05, 4.55]); if (frInfra('akademi')) zem.push(['akademi', Q, 0.05, 4.65, 3.95, D2 - 0.05]); if (frInfra('denetim')) zem.push(['denetim', Q, 4.05, 4.65, W2 - 0.05, D2 - 0.05]); }
+  for (const [k, F, x0, y0, x1, y1] of zem) L.dyn.put('zem-' + k, { x: 0, y: 0, d: -5, v: 'z', hit: 'oda:' + k, html: () => poly(quad(F, x0, y0, x1, y1), 'transparent') });
   L.dyn.put('pazar', { x: 0, y: 0, d: 4, v: sig, html: pazarRoom, hit: 'oda:pazar' });
   pazarProps(L);
   L.dyn.put('finans', { x: 0, y: 0, d: 6, v: 'f' + S.hist.length, html: finansRoom, hit: 'oda:finans' });
@@ -6536,7 +6570,7 @@ function frame(L) {
   L.dyn.put('lobi', { x: 0, y: 0, d: 13, v: 'l', html: lobby });
   if (frOpen()) wingRooms(L);
   else { const [x, y] = P(14.2, 3.2); L.dyn.put('fr-arsa', { x, y, d: 20, v: 'a', hit: 'oda:franchise', html: () => arsaSign() }); }
-  [['pazar', 5.3, 3.55, 'Pazarlama', 2], ['finans', 11.4, 3.55, 'Finans', 2], ['kurul', 4.6, 8.75, 'Yönetim kurulu', 2], ...(frOpen() ? [['franchise', OX + 6.4, 4.2, 'Franchise yönetimi', 2], ['akademi', OX + 2.0, 8.75, 'Eğitim mutfağı', 2], ['denetim', OX + 6.0, 8.75, 'Denetim ekibi', 2]] : [])].forEach(([k, a, b, t, z]) => { const [x, y] = P(a, b, z); markPut(L, 'r' + k, x, y, 'info', t, 'oda:' + k); });
+  [['pazar', 5.3, 3.55, 'Pazarlama', 2], ['finans', 11.4, 3.55, 'Finans', 2], ['kurul', 4.6, 8.75, 'Yönetim kurulu', 2], ...(frOpen() ? [['franchise', OX + 6.4, 4.2, 'Franchise yönetimi', 2]] : []), ...(frInfra('akademi') ? [['akademi', OX + 2.0, 8.75, 'Eğitim mutfağı', 2]] : []), ...(frInfra('denetim') ? [['denetim', OX + 6.0, 8.75, 'Denetim ekibi', 2]] : [])].forEach(([k, a, b, t, z]) => { const [x, y] = P(a, b, z); markPut(L, 'r' + k, x, y, 'info', t, 'oda:' + k); });
   managerSprite(L, 'hq', P(9.4, 6.9), 16.3, { shirt: '#fff', jacket: '#2340B8', hairStyle: 'long', hair: '#3B2416', skin: SKINS[1], glasses: false, s: 0.9 });
   for (const e of EVQ.hq) {
     if (e.type === 'frkur') { const [x, y] = Q(4, 4, 60); fxText(x, y, (C.fr.kademe[e.lv] || {}).ad + ' kuruluyor', PAL.orange, { size: 10 }); SND.build(); }
@@ -6570,7 +6604,7 @@ function frHero(odak) {
     + frMapSvg(odak)
     + `<div class="fh3"><span><small>Yer</small><b>${acik.length}/${frKap()}</b></span><span><small>Marka</small><b>${F.marka ? '★' + fmtPuan(F.marka) : '—'}</b></span><span><small>Merkez gideri</small><b>${fmtTL(frKurum())}</b></span></div>`
     + `<p class="fleg"><i style="background:#FFD500"></i>★4,4+ <i style="background:#FF9A3D"></i>★4,0–4,3 <i style="background:#FF6B6B"></i>★4,0 altı${bek ? ' <i class="ring"></i>başvuru' : ''}</p></div>`
-    + (son ? `<p class="frsum">Geçen ay şubelerden: satış payı <b class="pos">+${fmtTL(son.pay)}</b>${frLv() >= 3 ? ` · kendi şişimiz <b class="pos">+${fmtTL(son.sis)}</b>` : ''} · merkezin gideri <b>${fmtTL(-frKurum())}</b>. Her şube satışının ${sayiEk('%' + Math.round(frPayOran() * 100), 'ini')} bize bırakır.</p>` : '');
+    + (son ? `<p class="frsum">Geçen ay şubelerden: satış payı <b class="pos">+${fmtTL(son.pay)}</b>${frLv() >= 3 && son.sis > 0 ? ` · kendi şişimiz <b class="pos">+${fmtTL(son.sis)}</b>` : ''} · merkezin gideri <b>${fmtTL(-frKurum())}</b>. Her şube satışının ${sayiEk('%' + Math.round(frPayOran() * 100), 'ini')} bize bırakır.</p>` : '');
 }
 // gelişim yolu: beş kademe, bir çizgi üzerinde
 function frYol() {
@@ -6601,7 +6635,7 @@ function frCard() {
     get sub() { return !frOpen() ? 'marka olunca açılır' : !F.lv ? (F.yapim ? `ofis kuruluyor · ${gunKaldi(F.yapim.until)} gün` : 'önce franchise ofisi kurulur') : `${frAcikSube().length}/${frKap()} şube${F.marka ? ' · marka ★' + fmtPuan(F.marka) : ''}`; },
     get wide() { return frHazir(); }, side: () => (frHazir() ? frHero() : ''),
     body: () => {
-      if (!frOpen()) { const N = frSonraki(); return `<p>Şehir şehir şube vermek için önce kendi dükkânımızın adı duyulmalı.</p><div class="frnext"><div class="rqs">${N.reqs.map(r => `<span class="rq ${r.ok ? 'y' : 'n'}">${r.ok ? '✓' : '•'} ${esc(r.t)}${r.ok ? '' : ` <em>· şimdi ${esc(r.v)}</em>`}</span>`).join('')}</div></div><p class="hint">İkisi olunca bu arsada franchise binası açılır.</p>`; }
+      if (!frOpen()) { const N = frSonraki(); return `<p>Şehir şehir şube vermek için önce kendi dükkânımızın adı duyulmalı.</p><div class="frnext"><div class="rqs">${N.reqs.map(r => `<span class="rq ${r.ok ? 'y' : 'n'}">${r.ok ? '✓' : '•'} ${esc(r.t)}${r.ok ? '' : ` <em>· şimdi ${esc(r.v)}</em>`}</span>`).join('')}</div></div><p class="hint">İkisi olunca bu arsaya franchise ofisini kurabilirsin.</p>`; }
       if (!F.lv) return `<p>Franchise merkezi kademe kademe büyür. Önce <b>franchise ofisi</b>: sözleşmeler ve açılış desteği, ilk üç şube.</p>` + frYol() + frSiradaki()
         + `<p class="hint">Yer oldukça iki üç ayda bir bir şehirden başvuru gelir; kabul edersen şube açılır. Her şube satışının bir payını her ay bize bırakır.</p>`;
       const acik = frAcikSube(), a = bek(), son = F.son;
@@ -6675,7 +6709,7 @@ function card(id) {
       const cur = Object.entries(S.acc).filter(([, v]) => v > 0.5);
       h += `<table class="tbl"><tr><td><b>Bu ay şimdiye kadar</b></td><td></td></tr><tr><td>Satış (${fmtK(S.m.sold + S.m.paket)} porsiyon)</td><td class="pos">+${fmtTL(S.m.rev - (S.m.fr || 0))}</td></tr>${S.m.fr > 0 ? `<tr><td>Franchise (giriş ücreti, şiş satışı)</td><td class="pos">+${fmtTL(S.m.fr)}</td></tr>` : ''}${cur.map(([k, v]) => `<tr><td>${PART[k]}</td><td>${fmtTL(-v)}</td></tr>`).join('')}${S.m.buy ? `<tr><td>Yatırımlar (hemen ödendi)</td><td>${fmtTL(-S.m.buy)}</td></tr>` : ''}</table>`;
       if (last) h += `<table class="tbl"><tr><td><b>Geçen ay · ${dateLabel(last.m)}</b></td><td></td></tr><tr><td>Satış (${fmtK(last.sold + (last.paket || 0))} porsiyon)</td><td class="pos">+${fmtTL(last.rev - (last.fr || 0))}</td></tr>${last.fr > 0 ? `<tr><td>Franchise</td><td class="pos">+${fmtTL(last.fr)}</td></tr>` : ''}<tr><td>Giderler</td><td>${fmtTL(-last.cost)}</td></tr>${last.buy ? `<tr><td>Yatırımlar</td><td>${fmtTL(-last.buy)}</td></tr>` : ''}<tr class="tot"><td>İşletme ${last.profit >= 0 ? 'kârı' : 'zararı'}</td><td class="${last.profit >= 0 ? 'pos' : 'neg'}">${fmtTL(last.profit)}</td></tr></table>`;
-      h += kv([['Bankanın kredi limiti', fmtTL(creditLimit())], ['Bugüne kadar ödenen vergi', fmtTL(S.totals.vergi)], ['Sigorta', 'yangın hasarının %85’ini karşılar'], [S.totals.rev - S.totals.cost >= 0 ? 'Bugüne kadar kâr' : 'Bugüne kadar zarar', fmtTL(Math.abs(S.totals.rev - S.totals.cost))]]);
+      h += kv([['Bankanın kredi limiti', fmtTL(creditLimit())], ['Bugüne kadar ödenen vergi', fmtTL(S.totals.vergi)], ['Yangın sigortası', 'hasarın %85’i'], [S.totals.rev - S.totals.cost >= 0 ? 'Bugüne kadar kâr' : 'Bugüne kadar zarar', fmtTL(Math.abs(S.totals.rev - S.totals.cost))]]);
       h += `<p class="hint">Gelir hemen kasaya girer, giderler ay sonunda ödenir. Kârlı her ayın dörtte biri ertesi ay vergi olarak ödenir. Kasa eksideyken bankaya ayda %${(Math.round(C.bank.faiz * 1000) / 10).toLocaleString('tr-TR')} faiz ödenir; ay sonunda kredi limitini aşarsan iflas edersin.</p>`;
       return h;
     },
@@ -6713,7 +6747,7 @@ SCN.hq = {
   get cb() { return frOpen() ? [58, 24, 1100, 640] : [58, 30, 768, 470]; },
   backdrop, frame, label, card,
   mgrAt: () => P(9.4, 6.9, 70),
-  hello: 'Ben Leyla. Kampanyalar müşteriyi artırır. Finans odası paranın nereye gittiğini gösterir; vergi ve sigorta da orada. Kurul her üç ayda iki hedef koyar. Adımız duyulunca yandaki arsaya franchise merkezi kuracağız.',
+  hello: 'Ben Leyla. Kampanyalar müşteriyi artırır. Finans odası paranın nereye gittiğini gösterir. Kurul her üç ayda iki hedef koyar. Adımız duyulunca yandaki arsaya bir franchise ofisi kuracağız.',
 };
 })();
 
@@ -6792,7 +6826,7 @@ async function rankSubmit(sc) {
   localAdd(sc);
   try {
     if (RANK.backend === 'remote') {
-      const r = await fetch(`${RANK_REMOTE.url}/rest/v1/${RANK_REMOTE.table}`, { method: 'POST', headers: remoteHeaders({ Prefer: 'return=minimal' }), body: JSON.stringify({ ad: temizAd(sc.ad), ay: sc.ay, butce: sc.butce, surum: window.APP ? '17-app' : '17' }) });
+      const r = await fetch(`${RANK_REMOTE.url}/rest/v1/${RANK_REMOTE.table}`, { method: 'POST', headers: remoteHeaders({ Prefer: 'return=minimal' }), body: JSON.stringify({ ad: temizAd(sc.ad), ay: sc.ay, butce: sc.butce, surum: window.APP ? '18-app' : '18' }) });
       if (r.ok) {
         const q = `or=(ay.gt.${sc.ay},and(ay.eq.${sc.ay},butce.gt.${Math.round(sc.butce)}))`;
         const c = await fetch(`${RANK_REMOTE.url}/rest/v1/${RANK_REMOTE.table}?select=id&${q}`, { headers: remoteHeaders({ Prefer: 'count=exact', Range: '0-0' }) });
@@ -6840,7 +6874,8 @@ const dockBtn = sec => document.querySelector(`#dock .dk[data-sec="${sec}"]`);
 // bölüm düğmeleri yatay telefonda sağda, başka yerde altta durur
 const dockWhere = (cap = true) => (VIEW.mode === 'short' ? (cap ? 'Sağdaki' : 'sağdaki') : (cap ? 'Alttaki' : 'alttaki'));
 const sceneEl = hit => { const els = [...document.querySelectorAll(`#scene [data-hit="${CSS.escape(hit)}"]`)]; let best = null, ba = 0; for (const el of els) { const r = el.getBoundingClientRect(), a = r.width * r.height; if (a > ba) { ba = a; best = el; } } return best; };
-const actBtn = label => [...document.querySelectorAll('#card .act')].find(b => { const l = b.querySelector('.lb'); return l && l.textContent === label; });
+// karttaki düğme; artı-eksi satırıysa doğrudan "+" düğmesi
+const actBtn = label => { const r = [...document.querySelectorAll('#card .act')].find(b => { const l = b.querySelector('.lb'); return l && l.textContent === label; }); return r && r.classList.contains('stp') ? r.querySelector('.sp') || r : r; };
 function rectOf(t) {
   if (!t) return null;
   const el = typeof t === 'function' ? t() : t;
@@ -6905,15 +6940,16 @@ function setGuide(on) {
 }
 
 /* ---------- koç kutusu ---------- */
-function coach(key, html, btns) {
+function coach(key, html, btns, mini) {
   const el = $('coach');
   if (GUIDE.lastKey !== key) {
     GUIDE.lastKey = key;
     el.innerHTML = html + (btns && btns.length ? `<div class="cbt">${btns.map((b, i) => `<button class="${b.cls || ''}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div>` : '');
     el.querySelectorAll('.cbt button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); SND.click(); btns[+b.dataset.i].run(); }));
+    el.classList.toggle('mini', !!mini);
     const was = el.hidden;
     el.hidden = false; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
-    placeCoach(); if (was && UI.cardId) { placeCard(UI.cardEl); showPulse(); }
+    placeCoach(); if (UI.cardId && (was || VIEW.mode === 'tall')) { placeCard(UI.cardEl); if (was) showPulse(); }
   } else if (el.hidden) { el.hidden = false; placeCoach(); if (UI.cardId) { placeCard(UI.cardEl); showPulse(); } }
 }
 function hideCoach() { const el = $('coach'); if (!el.hidden) { el.hidden = true; if (UI.cardId) placeCard(UI.cardEl); } GUIDE.lastKey = ''; }
@@ -7050,10 +7086,12 @@ function taskTick() {
   let line, tg;
   if (UI.sec !== T.sec) { line = `${dockWhere()} “${SEC_NAME[T.sec]}” düğmesine dokun.`; tg = () => dockBtn(T.sec); }
   else if (UI.cardId !== T.hit) { line = T.hit.startsWith('mgr:') ? 'Işıklı kişiye dokun.' : 'Işıklı yere dokun.'; tg = () => sceneEl(T.hit); }
-  else if (T.act && actBtn(T.act)) { line = `“${T.act}” düğmesine dokun.`; tg = () => actBtn(T.act); UI.pulseAct = T.act; }
+  else if (T.act && actBtn(T.act)) { const st = actBtn(T.act).classList.contains('sp'); line = st ? `“${T.act}” satırındaki + düğmesine dokun.` : `“${T.act}” düğmesine dokun.`; tg = () => actBtn(T.act); UI.pulseAct = T.act; }
   else { line = 'Yapılacak her şey bu kartta.'; tg = null; }
-  coach('k' + T.key + line, `<span class="cs warn">${esc(SEC_NAME[T.from])}</span><p><b>${esc(T.text)}</b></p><p class="cl">${esc(line)}</p>`,
-    [tg ? null : { label: 'Tamam', cls: 'p', run: () => endTask(false) }, { label: 'Sonra', cls: 'q', run: () => endTask(false) }].filter(Boolean));
+  // dikey telefonda kart açıkken koç tek satıra iner: kart sığsın, üst üste binmesin
+  const mini = VIEW.mode === 'tall' && UI.cardId === T.hit;
+  coach('k' + T.key + line + (mini ? 'm' : ''), mini ? `<p class="cl">${esc(line)}</p>` : `<span class="cs warn">${esc(SEC_NAME[T.from])}</span><p><b>${esc(T.text)}</b></p><p class="cl">${esc(line)}</p>`,
+    [tg ? null : { label: 'Tamam', cls: 'p', run: () => endTask(false) }, { label: 'Sonra', cls: 'q', run: () => endTask(false) }].filter(Boolean), mini);
   const stage = UI.sec + '|' + UI.cardId;
   if (GUIDE.tStage !== stage || (GUIDE.tgt && !tg) || (tg && !GUIDE.tgt)) { GUIDE.tStage = stage; if (UI.pulseAct) showPulse(actBtn(T.act)); setPointer(tg); }
 }
@@ -7578,7 +7616,9 @@ function nextJob() {
   const D = S.decision;
   if (D && DEC_AD[D.k]) { const g = Math.max(1, Math.ceil((D.until - S.t) / C.month * 30)); return { k: 'd' + D.k + g, tone: 'gold', lab: 'Karar', text: `${DEC_AD[D.k]} seni bekliyor · ${g} gün`, run: () => openDecision() }; }
   let best = null;
-  for (const sec of SEC_ORDER) for (const it of (ISSUES[sec] || [])) if (it.go && (!best || it.lvl > best.it.lvl)) best = { sec, it };
+  // yalnız şu an süren ve ertelenmemiş sorunlar (biten sorun şeritte kalıp "Sorun çözüldü" demesin)
+  const canli = (sec, it) => { const e = UI.iss && UI.iss.get(sec + ':' + it.id); return e && S.t - e.last <= 1.5 && !(GUIDE.snooze && GUIDE.snooze[sec + ':' + it.id] > S.t); };
+  for (const sec of SEC_ORDER) for (const it of (ISSUES[sec] || [])) if (it.go && canli(sec, it) && (!best || it.lvl > best.it.lvl)) best = { sec, it };
   // acil sorun (bant üstte çıktığı anda) beklemeden alttaki çubuğa da gelir
   if (!best || best.it.lvl < 2) { let raw = null; try { raw = issues(); } catch (e) { } if (raw) for (const sec of SEC_ORDER) for (const it of (raw[sec] || [])) if (it.go && it.lvl >= 2 && (!best || it.lvl > best.it.lvl)) best = { sec, it }; }
   if (best && best.it.lvl >= 1) return { k: 'i' + best.sec + best.it.id, tone: best.it.lvl >= 2 ? 'bad' : 'warn', lab: best.it.lvl >= 2 ? 'Acil' : 'Sıradaki iş', text: best.it.text, run: () => startTask(best.sec, best.it) };
@@ -7589,7 +7629,7 @@ function nextJob() {
 let nextCur = null;
 function paintNext() {
   const el = $('nextBar'); if (!el) return;
-  const hide = !UI.started || !S || S.over || !$('modal').hidden || !$('coach').hidden || !!GUIDE.task || inTutorial();
+  const hide = !UI.started || !S || S.over || !$('modal').hidden || !$('coach').hidden || !!GUIDE.task || inTutorial() || (VIEW.mode === 'tall' && !!UI.cardId);
   if (hide) { if (!el.hidden) el.hidden = true; return; }
   const j = nextJob();
   if (!nextCur || nextCur.k !== j.k) { el.className = 'nextbar ' + j.tone; el.innerHTML = `<span class="nk">${j.lab}</span><span class="nt">${esc(j.text)}</span><span class="nc"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>`; }
@@ -8395,6 +8435,7 @@ function onStep(b, dir) {
   const r = dir < 0 ? a.dec() : a.inc();
   if (r === false) { SND.error(); return; }
   if (dir < 0) SND.toggleOff(); else SND.toggleOn();
+  if (dir > 0 && GUIDE.task && GUIDE.task.act === a.label) endTask('done');
   const v = b.querySelector('.sv'); v.classList.remove('bump'); void v.offsetWidth; v.classList.add('bump');
   renderFrame(0); paintHud(); refreshCard();
 }
@@ -8438,7 +8479,12 @@ function placeCard(el) {
   const box = $('card'), g = $('game'), gw = g.clientWidth, gh = g.clientHeight, mode = VIEW.mode;
   box.classList.remove('side-l', 'side-r'); box._side = '';
   box.style.transform = ''; box.style.maxHeight = ''; box.style.left = ''; box.style.right = ''; box.style.width = ''; box.style.height = '';
-  if (mode === 'tall') return;
+  if (mode === 'tall') {
+    // dikey telefon: kart alttan açılır; üstte koç varsa kart onun altında biter, üst üste binmez
+    const co = $('coach');
+    if (!co.hidden) { const gr = g.getBoundingClientRect(), cb = co.getBoundingClientRect().bottom - gr.top + 8, bot = parseFloat(getComputedStyle(box).bottom) || 0; box.style.maxHeight = Math.max(200, Math.round(gh - bot - cb)) + 'px'; }
+    return;
+  }
   if (box.classList.contains('wide')) {
     // geniş kart: oyunun ortasında, üst bilgi ile alttaki çubuklar arasında
     const gr = g.getBoundingClientRect(), lows = ['chain', 'dock'].map(id => $(id).getBoundingClientRect()).filter(q => q.height && q.top - gr.top > gh / 2).map(q => q.top - gr.top);
