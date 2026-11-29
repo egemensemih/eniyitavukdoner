@@ -755,11 +755,12 @@ html.full .caption { display: none; }
 .dec .prt { flex: none; border-radius: 50%; } .dwho { display: block; font-size: 12px; font-weight: 700; color: var(--cobalt); margin-bottom: -4px; }
 .dnd { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
 .dsc { width: 96px; height: 96px; border-radius: 50%; display: grid; place-content: center; text-align: center; color: #fff; background: var(--cobalt); } .dsc b { font-size: 32px; line-height: 1; font-weight: 800; } .dsc span { font-size: 12px; opacity: .85; }
+.dsc.w { width: 108px; height: 108px; padding: 10px; gap: 2px; } .dsc.w span { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .85; } .dsc.w b { font-size: 17px; line-height: 1.12; letter-spacing: -.01em; }
 .dsc.g { background: linear-gradient(145deg, #2BAA62, #1F8F4E); } .dsc.m { background: linear-gradient(145deg, #F7B733, #E08A00); } .dsc.b { background: linear-gradient(145deg, #E8554A, #D93025); }
 .dq { font-weight: 600; color: var(--navy); }
 .dbars { list-style: none; margin: 10px 0; padding: 10px 12px; background: var(--fill); border-radius: 12px; display: grid; gap: 7px; }
-.dbars li { display: grid; grid-template-columns: 118px 1fr 30px; gap: 10px; align-items: center; font-size: 13px; } .dbars b { text-align: right; font-variant-numeric: tabular-nums; }
-.dbar { height: 8px; border-radius: 4px; background: var(--fill-2); overflow: hidden; } .dbar i { display: block; height: 100%; border-radius: 4px; background: var(--cobalt); } .dbar i.g { background: var(--good); } .dbar i.m { background: #F5A300; } .dbar i.b { background: var(--bad); }
+.dbars li { display: grid; grid-template-columns: 118px 1fr 92px; gap: 10px; align-items: center; font-size: 13px; } .dbars b { text-align: right; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.dbar { height: 8px; border-radius: 4px; background: var(--fill-2); overflow: hidden; } .dbar i { display: block; height: 100%; border-radius: 4px; background: var(--cobalt); } .dbar i.g { background: var(--good); } .dbar i.m { background: #F5A300; } .dbar i.b { background: #FF6A00; }
 .ybar { display: block; width: 100%; height: 64px; margin: 6px 0 10px; }
 .ayg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
 .ayg > div { background: var(--fill); border-radius: 12px; padding: 9px 10px; display: grid; gap: 2px; } .ayg span { font-size: 11.5px; color: var(--ink-2); } .ayg b { font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -769,7 +770,7 @@ html.full .caption { display: none; }
 .estory { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; text-align: left; background: rgba(255, 255, 255, .08); border-radius: 16px; padding: 12px 14px; margin: 10px 0; }
 .estory .ecup { width: 52px; height: 52px; margin: 0; animation: none; } .estory .ecup svg { width: 26px; height: 26px; }
 .estory b { display: block; font-size: 16px; } .estory span { display: block; font-size: 13px; opacity: .85; line-height: 1.4; } .estory em { display: block; font-style: normal; font-size: 12px; opacity: .65; margin-top: 2px; }
-@media (max-width: 460px) { .ayg b { font-size: 13px; } .dbars li { grid-template-columns: 96px 1fr 28px; } .logl li { grid-template-columns: 76px 1fr; } }
+@media (max-width: 460px) { .ayg b { font-size: 13px; } .dbars li { grid-template-columns: 92px 1fr 84px; } .logl li { grid-template-columns: 76px 1fr; } }
 
 .mill { animation: millspin 11s linear infinite; }
 @keyframes millspin { to { transform: rotate(360deg); } }
@@ -857,6 +858,7 @@ html.full .caption { display: none; }
 .eshare b { display: block; font-size: 16px; } .eshare span { font-size: 13px; color: var(--on-cobalt-2); }
 .eshare img { width: 64px; height: 114px; border-radius: 10px; object-fit: cover; box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
 .eshare .ebtns { display: flex; gap: 8px; flex-wrap: wrap; }
+.eshare.esite { grid-template-columns: 1fr auto; } .eshare .btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 .screen.end .in { max-width: 820px; }
 @media (max-width: 640px) { .einfo { grid-template-columns: 1fr; } .eshare { grid-template-columns: 1fr auto; } .eshare .ebtns { grid-column: 1 / -1; } }
 .game[data-mode="short"] .einfo { grid-template-columns: 1fr 1fr; }
@@ -1263,7 +1265,7 @@ html.full .game { height: 100%; height: 100dvh; }
     </div>
   </div>
 </div>
-<div class="caption"><span><b>eniyitavukdoner.com</b> · döner oyunu · sürüm 18</span><span>Oyun kendiliğinden kaydedilir</span></div>
+<div class="caption"><span><b>eniyitavukdoner.com</b> · döner oyunu · sürüm 18.1</span><span>Oyun kendiliğinden kaydedilir</span></div>
 </div>
 
 <script>(function(){var e=window.self!==window.top,m=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<820);if(e)document.body.classList.add('embed');if(e||m)document.documentElement.classList.add('full');})();</script>
@@ -2367,9 +2369,9 @@ function newGoals() {
   const pool2 = [{ k: 'kayip' }];
   if (!S.shop.paket && monthIdx() + 3 > (S.guide.on ? C.unlock.paket : 0)) pool2.push({ k: 'paket' });
   if (Object.keys(S.marineDone).length < 4 && monthIdx() + 3 > (S.guide.on ? C.unlock.marine : 0)) pool2.push({ k: 'marine' });
-  if (usedTiles() < 7) pool2.push({ k: 'arsa', n: usedTiles() + 1 });
-  if (S.siloLv < 4) pool2.push({ k: 'silo' });
-  if (!S.shop.ocak.concat(S.shop.kasa).some(isMachine) && monthIdx() + 3 > C.tech.kiosk) pool2.push({ k: 'robot' });
+  // kurul gereksiz harcama istemez: çiftlik ancak tavuk ya da yem yetmiyorsa büyür (silo ve robot hedefi kalktı)
+  const f = forecast();
+  if (usedTiles() < 7 && (f.pors < f.demand * 0.95 || f.yem < f.eat)) pool2.push({ k: 'arsa', n: usedTiles() + 1 });
   const g1 = pool1[Math.floor(rand() * pool1.length)], g2 = pool2[Math.floor(rand() * pool2.length)];
   B.goals = [g1, g2].map(g => Object.assign(g, { reward: px(g.k === 'sat' || g.k === 'kar' ? 120000 : 80000) }));
   B.qStart = monthIdx();
@@ -2567,7 +2569,7 @@ const A = {
   treat(id) { const c = S.chickens.find(x => x.id === id); if (!c || !c.sick) return false; spend(C.kitchen.treat); c.sick = false; c.sickT = 0; ev('treat', { id }); return true; },
   cull(id) { const i = S.chickens.findIndex(x => x.id === id); if (i < 0) return false; S.chickens.splice(i, 1); ev('cull', { id }); return true; },
   // bir kerelik veteriner ziyareti: gelme ücreti + hasta başına ilaç
-  treatAll() { const s = S.chickens.filter(c => c.sick); if (!s.length) return false; const c = treatCost(); s.forEach(c => { c.sick = false; c.sickT = 0; }); spend(c); S.totals.kalite += c; ev('treat', {}); return true; },
+  treatAll() { const s = S.chickens.filter(c => c.sick); if (!s.length) return false; const c = treatCost(); s.forEach(c => { c.sick = false; c.sickT = 0; }); spend(c); S.ilacT = (S.ilacT || []).concat(S.t).slice(-6); S.totals.kalite += c; ev('treat', {}); return true; },
   // kadrolu veteriner: hastalık az çıkar, çıkanı birkaç günde iyileştirir
   hireVet() { if (S.vet) return false; S.vet = true; for (const c of S.chickens) { c.sick = false; c.sickT = 0; } ev('staff', { k: 'vet', on: true }); ev('treat', {}); return true; },
   fireVet() { if (!S.vet) return false; S.vet = false; ev('staff', { k: 'vet', on: false }); return true; },
@@ -2750,14 +2752,14 @@ function issues() {
   if (S._siloFull && S.t - S._siloFull < 10 && f.pors < f.demand) push('farm', 'silodolu', 'Silo dolu, yem bol. Müşteri döneri bekliyor: kümesteki piliç sayısını artırabiliriz.', 1, kumes[0] ? { sec: 'farm', hit: 'tile:' + kumes[0].id } : buyTile('kumes'));
   // mutfak
   const sick = sickCount();
-  if (sick && !S.vet) { const sik = S.totals.months >= 6 && (S.m.olum || 0) + sick >= 3; push('kitchen', 'hasta', sik ? `${fmtK(sick)} hasta tavuk var ve hastalık sık çıkıyor. Kadrolu veteriner tutalım; uzun vadede daha ucuz.` : `${fmtK(sick)} hasta tavuk var. Hemen ilaç verelim; yoksa hastalık ötekilere bulaşır.`, 2, { sec: 'kitchen', hit: 'besi', act: sik ? 'Veteriner tut' : 'Bu seferlik ilaç ver' }); }
+  if (sick && !S.vet) { const sik = (S.ilacT || []).filter(t => S.t - t < C.month * 8).length >= 2 || (S.totals.months >= 6 && (S.m.olum || 0) + sick >= 3); push('kitchen', 'hasta', sik ? `${fmtK(sick)} hasta tavuk var ve hastalık sık çıkıyor. Kadrolu veteriner tutarsak hastalık çok az çıkar, çıkanı da kendisi iyileştirir.` : `${fmtK(sick)} hasta tavuk var. Hemen ilaç verelim; yoksa hastalık ötekilere bulaşır.`, 2, { sec: 'kitchen', hit: 'besi', act: sik ? 'Veteriner tut' : 'Bu seferlik ilaç ver' }); }
   if (S.karantina && S.t < S.karantina) push('farm', 'karantina', 'Kuş gribi karantinası sürüyor; kümese civciv gelmiyor. Karantina bitince üretim yeniden başlar.', 1);
   if (S.feedBuy && S._feedBuy && S.t - S._feedBuy < 3) push('kitchen', 'disyem', `Silo boş; dışarıdan pahalı yem alıyoruz (çuvalı ${fmtTL(C.kitchen.feedPrice)}). Çiftlikte bir tarla daha kurmak çok daha ucuz.`, 1, buyTile('tarla'));
   else if (S.silo <= 0 && S.chickens.length) push('kitchen', 'yemyok', 'Silo bomboş; tavuklar aç kalıyor! Çiftlikte yem tarlası kur.', 2, buyTile('tarla'));
   else if (S.silo < f.eat * 0.25 && S.chickens.length && f.yem < f.eat) push('kitchen', 'yemaz', 'Siloda yem azaldı. Çiftlikte bir tarla daha kurmazsak tavuklar aç kalacak.', 1, buyTile('tarla'));
   if (S.chickens.length < 3 && !kumes.length) push('kitchen', 'tavukaz', 'Besi alanında neredeyse tavuk kalmadı. Çiftlikte kümes alanı kur.', 2, buyTile('kumes'));
   else if (S.chickens.length < 3) { const kt = kumes.find(t => t.dens < C.farm.maxDens); push('kitchen', 'tavukaz', kt ? 'Besi alanında az tavuk var; yakında şiş azalacak. Kümesteki piliç sayısını artıralım.' : 'Besi alanında az tavuk var; kümeslerimiz dolu. Yeni bir kümes alanı kuralım.', 1, kt ? { sec: 'farm', hit: 'tile:' + kt.id, act: 'Piliç sayısı' } : buyTile('kumes')); }
-  if (S.kesimWait > 0 && S.fridge.length + S.kesim.length + S.belt.length >= fridgeCap()) { if (f.ustaCap < f.demand * 0.95) push('kitchen', 'dolapdolu', `Şiş dolabı dolu; ${fmtK(S.kesimWait)} tavuk kesim bekliyor. Döner kesmeye usta yetişmiyor: dükkâna bir usta daha alalım.`, 1, slot('ocak') >= 0 ? at('ocak', slot('ocak'), 'Usta al') : { sec: 'shop', hit: 'menu', act: 'Fiyatı artır' }); else if (f.pors > f.demand * 1.05) push('kitchen', 'dolapdolu', `Şiş dolabı dolu; ${fmtK(S.kesimWait)} tavuk kesim bekliyor. Müşteriden çok tavuk yetiştiriyoruz: ${isOpen('kampanya') ? 'bir kampanya açabilir ya da ' : ''}kümesteki piliç sayısını azaltabiliriz.`, 1, isOpen('kampanya') ? { sec: 'hq', hit: 'oda:pazar' } : (kumes[0] ? { sec: 'farm', hit: 'tile:' + kumes[0].id } : null)); }
+  if (S.kesimWait > 0 && S.fridge.length + S.kesim.length + S.belt.length >= fridgeCap()) { if (f.ustaCap < f.demand * 0.95) push('kitchen', 'dolapdolu', `Şiş dolabı dolu; ${fmtK(S.kesimWait)} tavuk kesim bekliyor. ${slot('ocak') >= 0 ? 'Döner kesmeye usta yetişmiyor: dükkâna bir usta daha alalım.' : 'Bütün ocaklar dolu ve usta yetişmiyor: fiyatı biraz artırırsak kuyruk kısalır, kâr artar.'}`, 1, slot('ocak') >= 0 ? at('ocak', slot('ocak'), 'Usta al') : { sec: 'shop', hit: 'menu', act: 'Fiyatı artır' }); else if (f.pors > f.demand * 1.05) push('kitchen', 'dolapdolu', `Şiş dolabı dolu; ${fmtK(S.kesimWait)} tavuk kesim bekliyor. Müşteriden çok tavuk yetiştiriyoruz: ${isOpen('kampanya') ? 'bir kampanya açabilir ya da ' : ''}kümesteki piliç sayısını azaltabiliriz.`, 1, isOpen('kampanya') ? { sec: 'hq', hit: 'oda:pazar' } : (kumes[0] ? { sec: 'farm', hit: 'tile:' + kumes[0].id } : null)); }
   // dükkân
   const kasa = staffed('kasa'), ocak = staffed('ocak');
   if (!kasa.length) push('shop', 'nokasa', 'Kasada kimse yok, müşteri içeri girmiyor. Boş kasaya bir kasiyer al.', 2, at('kasa', slot('kasa'), 'Kasiyer al'));
@@ -2817,12 +2819,12 @@ function issues() {
     if (idle) push('shop', 'bos' + k, `${idle.name} şu an pek iş yapmıyor; ${k === 'ocak' ? 'ustalar' : k === 'kasa' ? 'kasalar' : 'kuryeler'} fazlasıyla yetiyor. İstersen yollarınızı ayırıp ayda ${fmtTL(wageOf(idle.role))} tasarruf edebilirsin${risky ? '; ama son zamanlarda birkaç kişiyle yollarını ayırdın, biraz beklemek iyi olur' : ''}.`, 1, risky ? null : at(k, SH[k].indexOf(idle), 'İşten çıkar'));
   }
   const sad = people().filter(w => w.mood <= 1);
-  if (sad.length) { const w = sad[0], k = ['ocak', 'kasa', 'kurye'].find(k => SH[k].includes(w)); push('shop', 'mutsuz', `${sad.map(w => w.name).join(', ')} çok yoruldu. Bir teşekkür iyi gelir; iş çok yoğunsa yanına bir kişi daha alalım.`, sad.some(w => w.mood === 0) ? 2 : 1, at(k, SH[k].indexOf(w), w.cd > 0 ? 'Prim ver' : 'Teşekkür et')); }
+  if (sad.length) { const w = sad[0], k = ['ocak', 'kasa', 'kurye'].find(k => SH[k].includes(w)); push('shop', 'mutsuz', `${sad.map(w => w.name).join(', ')} çok yoruldu${sad.some(w => w.mood === 0) ? '; böyle giderse işi bırakabilir' : ''}. Bir teşekkür iyi gelir; iş çok yoğunsa yanına bir kişi daha alalım.`, sad.some(w => w.mood === 0) ? 2 : 1, at(k, SH[k].indexOf(w), w.cd > 0 ? 'Prim ver' : 'Teşekkür et')); }
   // genel merkez
   const lim = creditLimit(), after = S.cash - accTotal();
   const fin = { sec: 'hq', hit: 'oda:finans' };
   if (S.cash < 0) push('hq', 'eksi', 'Kasa eksiye düştü; banka kredisiyle dönüyoruz. Satışı artır ya da giderleri kıs.', after < -lim * 0.7 ? 2 : 1, fin);
-  if (after < -lim * 0.85) push('hq', 'iflasyakin', `Bu gidişle ay sonunda kasa ${fmtTL(after)} olur ve banka limiti dolar: iflas! Gereksiz gideri kapat ya da bir şey sat.`, 2, fin);
+  if (after < -lim * 0.85) push('hq', 'iflasyakin', `Bu gidişle ay sonunda kasa ${fmtTL(after)} olur ve banka limiti dolar: iflas! Kampanya gibi gereksiz giderleri kapat; Finans odası paranın nereye gittiğini gösterir.`, 2, fin);
   if (frOpen()) {
     const F = S.fr, fg = { sec: 'hq', hit: 'oda:franchise' };
     if (!F.lv && !F.yapim) push('hq', 'frbasla', 'Artık franchise verebiliriz! Franchise binasında ofisi kuralım; sonra şehirlerden başvuru gelir.', 1, Object.assign({ act: 'Franchise ofisini kur' }, fg));
@@ -2890,7 +2892,7 @@ function unvanReqs(lv) {
   const T = S.totals, tot = T.sold + T.paket, D = S.denedik, r = (t, ok, txt) => ({ t, ok: !!ok, txt });
   const star = n => r(`Müşteri puanı ★${fmtPuan(n)} olsun`, S.puan >= n - 0.005, `şimdi ★${fmtPuan(S.puan)}`);
   const best = n => r(`Bir ayda ${fmtK(n)} porsiyon sat`, T.bestSold >= n, `en iyi ay ${fmtK(T.bestSold)}`);
-  const den = n => r(`Denedik ekibinden ${fmtPuan(n)} puan al`, D.best >= n, D.n ? `en iyi ${fmtPuan(D.best)}` : 'ekip henüz gelmedi');
+  const den = n => r(`Denedik ekibi “${denedikSoz(n)}” desin`, D.best >= n, D.n ? `en iyisi “${denedikSoz(D.best)}”` : 'ekip henüz gelmedi');
   switch (lv) {
     case 1: return [r('Dükkânı üç ay açık tut', T.months >= 3, `${Math.min(3, T.months)} / 3 ay`), r(`Toplam ${fmtK(40)} porsiyon sat`, tot >= 40, `${fmtK(Math.min(40, tot))} / ${fmtK(40)}`), r('Bir ayı kârla kapat', T.karAy >= 1, T.karAy ? 'oldu' : 'henüz değil')];
     case 2: return [r('Bir yılı doldur', T.months >= 12, `${Math.min(12, T.months)} / 12 ay`), star(4.0), best(50), r('Bir denetimden tam not al', T.tamNot >= 1, T.tamNot ? 'alındı' : T.denetim ? 'henüz değil' : 'denetim gelmedi')];
@@ -2919,8 +2921,8 @@ const ROZET = [
   { k: 'sube5', ad: 'Şehir şehir', ne: 'Beş şehirde franchise şuben var.', ic: 'yildiz', ok: () => frSehir() >= 5, pr: () => [frSehir(), 5] },
   { k: 'menu', ad: 'Dolu dolu menü', ne: 'Menüye iki yan ürünü de ekledin.', ic: 'tabak', ok: () => S.yan && Object.keys(C.yan).every(k => S.yan[k]), pr: () => [S.yan ? Object.keys(C.yan).filter(k => S.yan[k]).length : 0, Object.keys(C.yan).length] },
   { k: 'paket', ad: 'Kapıya kadar', ne: 'Paket servisi başlattın.', ic: 'moto', ok: () => S.shop.paket },
-  { k: 'denedik8', ad: 'Denedik: çok iyi', ne: 'Denedik ekibinden 8 ve üstü puan aldın.', ic: 'yildiz', ok: () => S.denedik.best >= 8, pr: () => [S.denedik.best || 0, 8, 1] },
-  { k: 'denedik9', ad: 'Denedik: en iyisi', ne: 'Denedik ekibinden 9 ve üstü puan aldın.', ic: 'kupa', ok: () => S.denedik.best >= 9, pr: () => [S.denedik.best || 0, 9, 1] },
+  { k: 'denedik8', ad: 'Denedik: çok iyi', ne: 'Denedik ekibi dönerimize “Çok iyi” dedi.', ic: 'yildiz', ok: () => S.denedik.best >= 8 },
+  { k: 'denedik9', ad: 'Denedik: en iyisi', ne: 'Denedik ekibi “Aradığımız döner bu” dedi.', ic: 'kupa', ok: () => S.denedik.best >= 9 },
   { k: 'bes', ad: 'Beş yıldıza yakın', ne: 'Müşteri puanı ★4,8’i gördü.', ic: 'yildiz', ok: () => S.puan >= 4.8, pr: () => [Math.floor(S.puan * 10) / 10, 4.8, 1] },
   { k: 'kriz', ad: 'Fırtınadan sonra', ne: 'Büyük bir krizi atlattın ve altı ay sonra hâlâ ayaktasın.', ic: 'kalkan', ok: () => S.krizAt != null && S.t > S.krizAt + C.month * 6 },
   { k: 'kul', ad: 'Küllerinden', ne: 'İflasın eşiğinden dönüp kasayı yeniden doldurdun.', ic: 'alev', ok: () => S.flags.dip && S.cash > px(1000000) },
@@ -2932,7 +2934,11 @@ const ROZET = [
   { k: 'zirve', ad: 'Zirve', ne: 'Türkiye’nin en iyi tavuk döneri unvanını aldın.', ic: 'kupa', ok: () => S.unvan >= 4, pr: () => [S.unvan, 4, 0, 'basamak'] },
 ];
 
-/* ---------- Denedik ekibi: habersiz gelir, beş başlıkta 10 üzerinden puan verir ---------- */
+/* ---------- Denedik ekibi: habersiz gelir, beş başlığa bakar; puan yayımlamaz (sitedeki gibi: puan yok, karakter var).
+   İçeride 10 üzerinden bir değerlendirme var; oyuncuya tek bir sözle anlatılır. ---------- */
+const DENEDIK_SOZ = [[9, 'Aradığımız döner'], [8, 'Çok iyi'], [7.5, 'İyi'], [6, 'Fena değil'], [0, 'Daha yolu var']];
+const denedikSoz = p => (DENEDIK_SOZ.find(([n]) => p >= n - 0.001) || DENEDIK_SOZ[DENEDIK_SOZ.length - 1])[1];
+const denedikBaslik = v => v >= 8 ? 'çok iyi' : v >= 6 ? 'iyi' : 'geliştirilmeli';
 /* ---------- dönerci karakterleri: dükkânın nasıl bir dönerci olduğu (eniyitavukdoner.com testindeki rozetler) ---------- */
 const KAR = {
   klasik: { ad: 'Klasik', ne: 'Bildiğimiz lezzet, hiç şaşmaz' },
@@ -2992,7 +2998,7 @@ function denedikZiyaret() {
   D.n++; D.last = { t: S.t, m: monthIdx(), puan: d.puan, parts: d.parts }; if (rekor) D.best = d.puan;
   puanEv('denedik', clamp((d.puan - 6.5) * 0.08, -0.2, 0.25), 6);
   if (d.puan >= 8) setBuzz('denedik', d.puan >= 9 ? 1.3 : 1.2, 2);
-  logEv('denedik', `Denedik ekibi geldi ve ${fmtPuan(d.puan)} puan verdi${rekor && !first ? ' (yeni rekor)' : ''}.`, d.puan >= 7.5 ? 'gold' : d.puan >= 6 ? '' : 'bad');
+  logEv('denedik', `Denedik ekibi geldi; yorumları “${denedikSoz(d.puan)}”${rekor && !first ? ' (şimdiye kadarki en iyisi)' : ''}.`, d.puan >= 7.5 ? 'gold' : d.puan >= 6 ? '' : 'bad');
   ev('denedik', { puan: d.puan, parts: d.parts, rekor, first, kar });
 }
 
@@ -3977,6 +3983,10 @@ const ICON = {
 const ico = (k, c = '#fff') => `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
 
 'use strict';
+// masaüstünde (fareyle oynanırken) yazılarda "dokun" yerine "tıkla" geçer
+const TIKLA = typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
+const TIK_EK = { '': 'tıkla', up: 'tıklayıp', unca: 'tıklayınca', ursan: 'tıklarsan' };
+const tik = s => TIKLA && s ? String(s).replace(/([Dd])okun(up|unca|ursan)?(?![a-zçğıöşüâîû])/g, (m, d, ek) => { const w = TIK_EK[ek || '']; return d === 'D' ? 'T' + w.slice(1) : w; }) : s;
 /* ============================================================
    Sahne altyapısı
    - backdrop: yalnızca bölüm değişince (ya da bina değişince) çizilir
@@ -4155,7 +4165,7 @@ function setHover(id, e) {
   SND.hover();
   // kartı açık olan nesnenin adı zaten kartta yazıyor; etiket kartın üstüne binmesin
   const name = id !== VIEW.sel && VIEW.scn && VIEW.scn.label ? VIEW.scn.label(id) : '';
-  if (name) { tip.textContent = name; tip.hidden = false; if (e) moveTip(e); } else tip.hidden = true;
+  if (name) { tip.textContent = tik(name); tip.hidden = false; if (e) moveTip(e); } else tip.hidden = true;
 }
 function moveTip(e) {
   const tip = $('tip'), r = $('game').getBoundingClientRect();
@@ -6944,7 +6954,7 @@ function coach(key, html, btns, mini) {
   const el = $('coach');
   if (GUIDE.lastKey !== key) {
     GUIDE.lastKey = key;
-    el.innerHTML = html + (btns && btns.length ? `<div class="cbt">${btns.map((b, i) => `<button class="${b.cls || ''}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div>` : '');
+    el.innerHTML = tik(html) + (btns && btns.length ? `<div class="cbt">${btns.map((b, i) => `<button class="${b.cls || ''}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div>` : '');
     el.querySelectorAll('.cbt button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); SND.click(); btns[+b.dataset.i].run(); }));
     el.classList.toggle('mini', !!mini);
     const was = el.hidden;
@@ -7278,7 +7288,7 @@ function arizaFlash(e) {
 }
 // bant: açıksa alta eklenir, değilse yeniden açılır
 function flashRow(inner, ms) {
-  const el = $('monthFlash'), row = `<div class="br">${inner}</div>`;
+  const el = $('monthFlash'), row = `<div class="br">${tik(inner)}</div>`;
   if (el.hidden) { el.innerHTML = row; el.hidden = false; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
   else { el.insertAdjacentHTML('beforeend', row); const rows = el.querySelectorAll('.br'); for (let k = 0; k < rows.length - 3; k++) rows[k].remove(); }
   clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, ms || 6500);
@@ -7348,7 +7358,7 @@ function introArt(i) {
   return wrap('#EEF2FF', s);
 }
 const INTRO = [
-  ['Türkiye’nin en iyi tavuk döneri nerede?', 'Biz Denedik ekibiyiz. Yıllardır bu sorunun peşindeyiz: şehir şehir geziyor, dükkân dükkân dolaşıyor, yediğimiz her dönere puan veriyoruz.'],
+  ['Türkiye’nin en iyi tavuk döneri nerede?', 'Biz Denedik ekibiyiz. Yıllardır bu sorunun peşindeyiz: şehir şehir geziyor, dükkân dükkân dolaşıyor, her dükkâna yediğimiz dönere göre bir karakter yakıştırıyoruz.'],
   ['Çoğunda bir şey eksik.', 'Kimi tavuğunun nereden geldiğini bilmiyor. Kimi yağını söylemiyor. Kiminin mutfağına girmek yasak. Gördük ki iyi döner tesadüf değil; emek, özen ve para istiyor.'],
   ['En iyisi, işin başından sonuna sahip çıkan.', 'Yemini bilen, tavuğunu kendi büyüten, şişini kendi dizen dönerci fark yaratıyor. Tarladan tezgâha her adım aynı elden çıkınca lezzet de güven de geliyor.'],
   ['Bu kez dükkân senin.', 'Hasan çiftliğe, Şef Nermin mutfağa, Selim dükkâna, Leyla hesaba bakıyor. Köşedeki küçük dükkândan başla. Biz de bir gün habersiz gelip deneyeceğiz: bakalım aradığımız döner seninki mi?'],
@@ -7415,7 +7425,7 @@ function openHikaye(tab = 'unvan') {
   } else {
     body = S.yillar.length ? `<table class="tbl yt"><tr class="th"><td>Yıl</td><td>Porsiyon</td><td>Kâr</td><td>★</td></tr>${S.yillar.slice().reverse().map(y => `<tr><td>${y.y}. yıl</td><td>${fmtK(y.sold)}</td><td class="${y.profit >= 0 ? 'pos' : 'neg'}">${fmtTL(y.profit)}</td><td>${fmtPuan(y.puan)}</td></tr>`).join('')}</table>`
       : '<p class="small">İlk yıl dolunca yıl karnesi burada görünür.</p>';
-    if (S.denedik.n) body += `<p class="small">Denedik ekibi ${S.denedik.n} kez geldi; en iyi puan <b>${fmtPuan(S.denedik.best)}</b>.</p>`;
+    if (S.denedik.n) body += `<p class="small">Denedik ekibi ${S.denedik.n} kez geldi; en iyi yorumları <b>“${denedikSoz(S.denedik.best)}”</b>.</p>`;
   }
   openModal('Hikâyem', `<div class="tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" class="${k === tab ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('')}</div><div class="hik">${body}</div>`, 'report hiksheet');
   $('sheet').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { SND.click(); openHikaye(b.dataset.tab); });
@@ -7432,12 +7442,12 @@ const DENEDIK_IPUCU = {
 function openDenedik(e) {
   closeCard(); hideTalk();
   const p = e.puan, iyi = p >= 8, orta = p >= 6.5;
-  if (iyi) { SND.fanfare(); if (p >= 9) confetti(90); } else if (orta) SND.month(); else SND.bad();
+  if (iyi) { SND.fanfare(); if (p >= 9) confetti(90); } else SND.month();
   const low = e.parts.slice().sort((a, b) => a.v - b.v)[0];
-  const soz = p >= 9 ? '“Aradığımız döner bu olabilir.”' : iyi ? '“Çok iyi. Birkaç ayrıntı kaldı.”' : orta ? '“Fena değil ama en iyisi için daha yol var.”' : '“Bu hâliyle listemize giremez.”';
-  openModal('Denedik ekibi geldi', `<div class="dnd"><div class="dsc ${iyi ? 'g' : orta ? 'm' : 'b'}"><b>${fmtPuan(p)}</b><span>/ 10</span></div><div><p>Habersiz geldiler, sıraya girdiler, dönerimizi yediler ve mutfağı gezdiler.</p><p class="dq">${soz}</p></div></div>
-    <ul class="dbars">${e.parts.map(x => `<li><span>${esc(x.ad)}</span><span class="dbar"><i style="width:${x.v * 10}%" class="${x.v >= 8 ? 'g' : x.v >= 6 ? 'm' : 'b'}"></i></span><b>${fmtPuan(x.v)}</b></li>`).join('')}</ul>
-    <p class="small">${iyi ? 'Yazı yayımlandı: iki ay boyunca kapıya daha çok müşteri gelecek, puanımız da yükselecek.' : p >= 6.5 ? 'Müşteri puanına küçük bir katkısı oldu.' : 'Yazı iyi çıkmadı; müşteri puanı bir süre düşecek.'}${low.v < 9 ? ` En zayıf başlık <b>${esc(low.ad.toLocaleLowerCase('tr-TR'))}</b>: ${DENEDIK_IPUCU[low.k]}` : ''}</p>
+  const soz = p >= 9 ? '“Aradığımız döner bu olabilir.”' : iyi ? '“Çok iyi. Birkaç ayrıntı kaldı.”' : orta ? '“İyi bir döner; en iyisi için biraz daha yol var.”' : '“Ustanın eli güzel; eksikler toparlanınca yine geliriz.”';
+  openModal('Denedik ekibi geldi', `<div class="dnd"><div class="dsc w ${iyi ? 'g' : orta ? 'm' : ''}"><span>Denedik</span><b>${denedikSoz(p)}</b></div><div><p>Habersiz geldiler, sıraya girdiler, dönerimizi yediler ve mutfağı gezdiler.</p><p class="dq">${soz}</p></div></div>
+    <ul class="dbars">${e.parts.map(x => `<li><span>${esc(x.ad)}</span><span class="dbar"><i style="width:${x.v * 10}%" class="${x.v >= 8 ? 'g' : x.v >= 6 ? 'm' : 'b'}"></i></span><b>${denedikBaslik(x.v)}</b></li>`).join('')}</ul>
+    <p class="small">${iyi ? 'Yazı yayımlandı: iki ay boyunca kapıya daha çok müşteri gelecek, puanımız da yükselecek.' : p >= 6.5 ? 'Müşteri puanına küçük bir katkısı oldu.' : 'Bu sefer yazı ılık çıktı; müşteri puanı bir süre biraz düşecek.'}${low.v < 9 ? ` En zayıf başlık <b>${esc(low.ad.toLocaleLowerCase('tr-TR'))}</b>: ${DENEDIK_IPUCU[low.k]}` : ''}</p>
     ${e.kar && e.kar.length ? `<h4 class="sh4">Dönerci karakterimiz</h4><p class="small">Ekip her dükkâna nasıl bir dönerci olduğunu anlatan rozetler verir. Kobalt afişimiz artık vitrinde:</p><div class="karlar">${e.kar.map(x => `<div class="krt">${karImg(x.k, 64)}<b>${esc(KAR[x.k].ad)} Dönerci</b><span>${esc(x.neden.charAt(0).toLocaleUpperCase('tr-TR') + x.neden.slice(1))}</span></div>`).join('')}</div>` : ''}
     <div class="menu"><button class="btn o" data-close>Tamam</button></div>`, 'report');
 }
@@ -7570,7 +7580,7 @@ const EPILOG = [
 ];
 function endStory() {
   const n = ROZET.filter(r => S.rozet[r.k] != null).length;
-  return `<div class="estory"><span class="ecup lv${S.unvan}">${ico('trophy', '#fff')}</span><div><b>${UNVAN[S.unvan].ad}</b><span>${EPILOG[S.unvan]}</span><em>${n} rozet${S.denedik.n ? ` · Denedik en iyi ${fmtPuan(S.denedik.best)}` : ''} · ${Math.floor(S.totals.months / 12)} yıl ${S.totals.months % 12} ay</em></div></div>`;
+  return `<div class="estory"><span class="ecup lv${S.unvan}">${ico('trophy', '#fff')}</span><div><b>${UNVAN[S.unvan].ad}</b><span>${EPILOG[S.unvan]}</span><em>${n} rozet${S.denedik.n && S.denedik.best >= 6 ? ` · Denedik: “${denedikSoz(S.denedik.best)}”` : ''} · ${Math.floor(S.totals.months / 12)} yıl ${S.totals.months % 12} ay</em></div></div>`;
 }
 
 /* ---------- başlık ekranı: tarladan tezgâha küçük bir dünya ---------- */
@@ -7673,7 +7683,7 @@ function endWins() {
   if (T.karAy) out.push(`<b>${T.karAy}</b> ay kârla kapandı <small>(toplam ${T.months} ay)</small>`);
   const Y = S.yillar || [];
   if (Y.length) { const b = Y.reduce((a, y) => (y.profit > a.profit ? y : a), Y[0]); if (b.profit > 0) out.push(`En iyi yılın <b>${b.y}. yıl</b>: ${esc(fmtTL(b.profit))} kâr`); }
-  if (S.denedik && S.denedik.n) out.push(`Denedik ekibinden en iyi puanın <b>${fmtPuan(S.denedik.best)}</b>`);
+  if (S.denedik && S.denedik.n && S.denedik.best >= 7.5) out.push(`Denedik ekibinin en iyi yorumu: <b>“${denedikSoz(S.denedik.best)}”</b>`);
   if (T.tamNot) out.push(`<b>${T.tamNot}</b> denetimden tam not aldın`);
   const got = ROZET.filter(r => S.rozet[r.k] != null);
   return `<div class="ecard"><h3>Başardıkların</h3><ul class="elist ok">${out.map(x => `<li>${x}</li>`).join('')}</ul>${got.length ? `<div class="echips">${got.map(r => `<span title="${esc(r.ne)}">${ico(rozetIc[r.ic] || 'star', 'currentColor')}${esc(r.ad)}</span>`).join('')}</div>` : ''}</div>`;
@@ -7700,7 +7710,8 @@ function endMoments() {
 }
 function endInfo() {
   return `<div class="einfo">${endChart()}${endWins()}${endMiss()}${endMoments()}</div>
-    <div class="eshare"><div><b>Hikâye kartın hazır</b><span>İndir, Instagram’da hikâyende ya da arkadaşlarınla paylaş.</span></div><img id="eCardImg" alt="Hikâye kartı" hidden><div class="ebtns"><button class="btn o" id="eDl">Kartı indir</button><button class="btn g" id="eSh" hidden>Paylaş</button></div></div>`;
+    <div class="eshare"><div><b>Hikâye kartın hazır</b><span>İndir, Instagram’da hikâyende ya da arkadaşlarınla paylaş.</span></div><img id="eCardImg" alt="Hikâye kartı" hidden><div class="ebtns"><button class="btn o" id="eDl">Kartı indir</button><button class="btn g" id="eSh" hidden>Paylaş</button></div></div>
+    <div class="eshare esite"><div><b>Senin dönercin hangi karakter?</b><span>Hayalindeki döneri tasarla, döner tipini öğren; favori dönercini de bize öner.</span></div><div class="ebtns"><a class="btn o" href="https://eniyitavukdoner.com/hayalimdeki-tavuk-doner/" target="_blank" rel="noopener">Döneri tasarla</a></div></div>`;
 }
 // 1080×1920 hikâye kartı (canvas)
 async function storyCard() {
@@ -7745,7 +7756,7 @@ async function storyCard() {
   } catch (e) { }
   // dört kutu
   const nR = ROZET.filter(r => S.rozet[r.k] != null).length;
-  const tiles = [[fmtK(T.sold + T.paket), 'porsiyon döner'], [fmtTL(T.peak), 'en yüksek kasa'], [`${nR} / ${ROZET.length}`, 'rozet'], [S.denedik && S.denedik.n ? fmtPuan(S.denedik.best) + ' / 10' : '★ ' + fmtPuan(S.puan), S.denedik && S.denedik.n ? 'Denedik puanı' : 'müşteri puanı']];
+  const tiles = [[fmtK(T.sold + T.paket), 'porsiyon döner'], [fmtTL(T.peak), 'en yüksek kasa'], [`${nR} / ${ROZET.length}`, 'rozet'], ['★ ' + fmtPuan(S.puan), 'müşteri puanı']];
   tiles.forEach(([v, k], i) => {
     const x = 90 + (i % 2) * 460, y = 980 + Math.floor(i / 2) * 230;
     g.globalAlpha = 0.14; rr(x, y, 440, 205, 36, '#FFFFFF'); g.globalAlpha = 1;
@@ -8283,7 +8294,7 @@ function checkIssues() {
 function talk(sec, text, ms, hello, item) {
   if (sec !== UI.sec) return;
   const el = $('talk'), go = item && item.go;
-  el.innerHTML = `<button class="tx" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button><b>${esc(MANAGERS[sec].name)}</b><span>${esc(text)}</span><i>${hello ? 'Tamam' : go ? 'Göster ›' : 'Ayrıntılar ›'}</i>`;
+  el.innerHTML = `<button class="tx" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button><b>${esc(MANAGERS[sec].name)}</b><span>${esc(tik(text))}</span><i>${hello ? 'Tamam' : go ? 'Göster ›' : 'Ayrıntılar ›'}</i>`;
   el.hidden = false; UI.talking = sec; UI.talkHello = !!hello; UI.talkItem = go ? item : null;
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   placeTalk();
@@ -8367,7 +8378,7 @@ function refreshCard(force) {
   const sd = spec.side ? spec.side() : '', cs = box.querySelector('.cs'), sh = wide ? sd : '';
   if (cs._h !== sh) { cs.innerHTML = sh; cs._h = sh; }
   const bh = (spec.side && !wide && spec.sideDar !== false ? sd : '') + (spec.body ? spec.body() : '');
-  const cb = box.querySelector('.cb'); if (cb._h !== bh) { cb.innerHTML = bh; cb._h = bh; }
+  const cb = box.querySelector('.cb'); if (cb._h !== bh) { cb.innerHTML = tik(bh); cb._h = bh; }
   renderActions(box, (spec.actions ? spec.actions() : []).filter(Boolean));
 }
 // düğme türü: aç-kapa (anahtar), seçili (radyo) ya da normal
@@ -8537,7 +8548,7 @@ function openModal(title, html, cls = '', opt = {}) {
   if (S && S.over && UI.started) return;       // oyun bitti: bitiş ekranının üstüne pencere açılmaz
   const m = $('modal'); $('sheet').className = 'sheet ' + cls;
   UI.modalLock = !!opt.lock;                 // karar ekranı: iki düğmeden biri seçilmeden kapanmaz
-  $('sheet').innerHTML = `<div class="sh"><h2>${esc(title)}</h2>${opt.lock ? '' : `<button class="sx" data-close aria-label="Kapat">${ico('x', '#5B6485')}</button>`}</div>` + html;
+  $('sheet').innerHTML = `<div class="sh"><h2>${esc(title)}</h2>${opt.lock ? '' : `<button class="sx" data-close aria-label="Kapat">${ico('x', '#5B6485')}</button>`}</div>` + tik(html);
   if (m.hidden) { UI.wasPaused = UI.paused; if (UI.started) { UI.paused = true; paintSpeed(); } }
   m.hidden = false;
   $('sheet').scrollTop = 0;
@@ -8597,7 +8608,7 @@ function openHelp() {
       <div class="st"><span class="sn">4</span><div><b>Merkez</b><p>Reklam müşteriyi artırır. Finans odası paranın nereye gittiğini gösterir. Kurul her üç ayda iki hedef koyar. Marka olunca franchise ofisi kurulur; merkez kademe kademe büyüdükçe şehir şehir şube açılır.</p></div></div>
     </div>
     <p class="small">Sol üstteki <b>kasaya dokunursan</b> bu ayın gelir ve giderini görürsün. <b>Müşteri puanı (★)</b> kalabalığı belirler: tarif, hijyen, veteriner, tasarımın tazeliği ve hızlı servis puanı yükseltir.</p>
-    <p class="small"><b>Hedef:</b> beş basamaklı unvan merdivenini tırman ve “Türkiye’nin en iyi tavuk döneri” ol. Her basamağın şartları “Hikâyem” sayfasında yazar; her yeni unvan ödül ve yeni müşteri getirir. Denedik ekibi arada bir habersiz gelir ve 10 üzerinden puan verir.</p>
+    <p class="small"><b>Hedef:</b> beş basamaklı unvan merdivenini tırman ve “Türkiye’nin en iyi tavuk döneri” ol. Her basamağın şartları “Hikâyem” sayfasında yazar; her yeni unvan ödül ve yeni müşteri getirir. Denedik ekibi arada bir habersiz gelir; dönerimizi yer, mutfağı gezer ve dükkâna karakterlerini yakıştırır.</p>
     <p class="small"><b>Mevsimler:</b> yazın sokak kalabalıktır, kışın paket siparişi artar. Arada toplu sipariş, festival, transfer teklifi gibi fırsatlar çıkar; kararı sen verirsin.</p>
     <p class="small">Satış parası hemen kasaya girer; giderler ay sonunda ödenir. Ocakta maaşlar, mayısta kira artar; kârlı ayın dörtte biri ertesi ay vergi olarak ödenir. Dükkânın bakımını aksatırsan dükkân kirlenir ve müşteri azalır. Denetim, kuş gribi, yangın, ekonomik kriz gibi olaylar çıkar. Ay sonunda bankanın kredi limitini aşarsan iflas edersin.</p>
     <div class="menu"><button class="btn o" data-close>Anladım</button></div>`, 'help');
@@ -8626,7 +8637,7 @@ function showEnd() {
       ${stat(fmtTL(T.rev), 'toplam satış')}
       ${stat(fmtTL(S.best), 'en iyi aylık kâr')}
     </div>
-    ${T.kalite > 0 ? `<p class="kal">Kalite için ödediğin bedel: <b>${fmtTL(T.kalite)}</b><br><span>Veteriner, gıda mühendisi, tarif, bakım ve tasarım. İyi döner tesadüf değildir; Denedik ekibi puan verirken tam da bunlara bakar.</span></p>` : ''}
+    ${T.kalite > 0 ? `<p class="kal">Kalite için ödediğin bedel: <b>${fmtTL(T.kalite)}</b><br><span>Veteriner, gıda mühendisi, tarif, bakım ve tasarım. İyi döner tesadüf değildir; Denedik ekibi dönerini yerken tam da bunlara bakar.</span></p>` : ''}
     <div class="row"><button class="btn o" id="eNew">Yeniden başla</button></div>`;
   $('endScreen').hidden = false;
   clearSave();
