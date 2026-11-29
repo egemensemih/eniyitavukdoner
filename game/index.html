@@ -1071,6 +1071,16 @@ img.kar { display: block; flex: none; border-radius: 50%; }
   .game[data-mode="tall"] .seg button { min-width: 33px; }
   .game[data-mode="tall"] .ib { width: 44px; }
 }
+@media (max-width: 340px) {
+  .game[data-mode="tall"] .money { right: calc(144px + var(--sr)); padding-right: 7px; }
+  .game[data-mode="tall"] .due .ds { display: none; }
+  .game[data-mode="tall"] #cash { font-size: 14.5px; }
+  .game[data-mode="tall"] .money { column-gap: 5px; padding-left: 6px; }
+  .game[data-mode="tall"] .pz { padding: 3px 6px 3px 5px; }
+  .game[data-mode="tall"] .coin { width: 18px; height: 18px; }
+  .game[data-mode="tall"] .seg button { min-width: 30px; }
+  .game[data-mode="tall"] .ib { width: 40px; }
+}
 
 /* ---------- sürüm 17: sitemizle aynı dil — beyaz paneller, lacivert yazı, kobalt seçili, turuncu çağrı ---------- */
 .panel { --glass: #FFFFFF; --surface: #FFFFFF; --ink: #14275A; --ink-2: #5B6485; --ink-3: #9AA2BD; --fill: #F2F4FA; --fill-2: #E3E8F3; --sep: rgba(20, 39, 90, .09);
@@ -1265,7 +1275,7 @@ html.full .game { height: 100%; height: 100dvh; }
     </div>
   </div>
 </div>
-<div class="caption"><span><b>eniyitavukdoner.com</b> · döner oyunu · sürüm 18.1</span><span>Oyun kendiliğinden kaydedilir</span></div>
+<div class="caption"><span><b>eniyitavukdoner.com</b> · döner oyunu · sürüm 18.2</span><span>Oyun kendiliğinden kaydedilir</span></div>
 </div>
 
 <script>(function(){var e=window.self!==window.top,m=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<820);if(e)document.body.classList.add('embed');if(e||m)document.documentElement.classList.add('full');})();</script>
@@ -7099,7 +7109,7 @@ function taskTick() {
   else if (T.act && actBtn(T.act)) { const st = actBtn(T.act).classList.contains('sp'); line = st ? `“${T.act}” satırındaki + düğmesine dokun.` : `“${T.act}” düğmesine dokun.`; tg = () => actBtn(T.act); UI.pulseAct = T.act; }
   else { line = 'Yapılacak her şey bu kartta.'; tg = null; }
   // dikey telefonda kart açıkken koç tek satıra iner: kart sığsın, üst üste binmesin
-  const mini = VIEW.mode === 'tall' && UI.cardId === T.hit;
+  const mini = VIEW.mode !== 'wide' && UI.cardId === T.hit;
   coach('k' + T.key + line + (mini ? 'm' : ''), mini ? `<p class="cl">${esc(line)}</p>` : `<span class="cs warn">${esc(SEC_NAME[T.from])}</span><p><b>${esc(T.text)}</b></p><p class="cl">${esc(line)}</p>`,
     [tg ? null : { label: 'Tamam', cls: 'p', run: () => endTask(false) }, { label: 'Sonra', cls: 'q', run: () => endTask(false) }].filter(Boolean), mini);
   const stage = UI.sec + '|' + UI.cardId;
