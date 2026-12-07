@@ -39,3 +39,7 @@ h3.ts-h:first-child{margin-top:0}
 .ts-hesap .ts-yt input{flex-basis:120px}
 .kp-yorum{display:block;margin:14px 0 4px}
 .kp-yorum textarea{width:100%;min-height:96px}
+.ck-durum{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#FFF4C2;color:#7a5b00;white-space:nowrap}
+.ck-durum.d-cekildi{background:var(--cobalt-l);color:var(--cobalt)}
+.ck-durum.d-yayinda{background:#DDF5E4;color:#17703a}
+.ts-bol .ck-durum{margin-left:auto}

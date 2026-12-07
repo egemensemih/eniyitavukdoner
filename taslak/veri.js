@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const DK = {};
-  const D = (id, ad, ilce, kar, cek) => DK[id] || (DK[id] = { id, ad, ilce, kar: kar || [], kapi: [], cek: !!cek, yor: "", ig: "", acik: "", hesap: "", tutar: "" });
+  const D = (id, ad, ilce, kar, cek) => DK[id] || (DK[id] = Object.defineProperty({ id, ad, ilce, kar: kar || [], kapi: [], cek: !!cek, yor: "", ig: "", acik: "", hesap: "", tutar: "" }, "karakterler", { get() { return this.kar; } }));
   const B = [
     { id: 6, no: 1, ad: "İstanbul'un En İyi Tavuk Dönerini Arıyoruz · Beşiktaş", durum: "cekildi", yt: "", dk: [D(53, "Hisar Büfe", "Beşiktaş", ["sossuz", "klasik"], 1), D(55, "Efes Döner İstanbul", "Beşiktaş", ["sos-canavari", "kitir"], 1), D(54, "Kantin Beşiktaş", "Beşiktaş", ["bol-malzemeli", "klasik"], 1), D(56, "Quaresma Çarşı Döner", "Beşiktaş", ["yeni-nesil", "sos-canavari"], 1)] },
     { id: 7, no: 2, ad: "İstanbul'un En İyi Tavuk Dönerini Arıyoruz · Üsküdar", durum: "planlaniyor", yt: "", dk: [D(16, "Şeker Döner", "Üsküdar"), D(34, "KT Hatay Döner", "Üsküdar"), D(31, "Yılmaz Usta Kilis Usulü Döner Çengelköy", "Üsküdar"), D(71, "Üsküdar Sokak Dönercisi & Kebapçısı", "Üsküdar"), D(69, "Hayn Gemüse Döner", "Üsküdar"), D(73, "Tavuk Fakültesi", "Üsküdar"), D(72, "Berlin Hamza Gemüse Döner", "Üsküdar"), D(74, "Dönerci İlyas Usta", "Üsküdar")] },
