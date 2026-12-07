@@ -43,3 +43,4 @@ h3.ts-h:first-child{margin-top:0}
 .ck-durum.d-cekildi{background:var(--cobalt-l);color:var(--cobalt)}
 .ck-durum.d-yayinda{background:#DDF5E4;color:#17703a}
 .ts-bol .ck-durum{margin-left:auto}
+.ts-ck-b .btn{white-space:normal;padding:10px 8px;line-height:1.2;text-align:center}
