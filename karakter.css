@@ -216,3 +216,7 @@ details.tesekkur[open]{display:flex;flex-direction:column;gap:12px}
 .ak-mini img.kapida{opacity:1}
 .ak-mini img+img{margin-left:-8px}
 .ak-mini em{font-style:normal;font-size:12px;font-weight:700;margin-left:4px;color:var(--muted)}
+
+.ak input[type=checkbox]{-webkit-appearance:auto;appearance:auto;width:18px!important;height:18px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0;border:0!important;box-shadow:none!important;background:none!important;flex:none}
+.ak-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.ak-s b{white-space:normal;line-height:1.2}
