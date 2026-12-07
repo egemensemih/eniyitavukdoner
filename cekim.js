@@ -203,7 +203,7 @@
         ${KAR(m).length ? `<div class="krz-l">${KAR(m).map(k => KA.rozet(k)).join("")}</div>
           <p class="sm">${KAPI(m).length ? `Kapıya: <b>${esc(KARYAZ(KAPI(m)))}</b>` : "Kapı sticker'ı seçilmedi"}${m.karakterler_kim ? ` · ${esc(m.karakterler_kim)}${m.karakterler_at ? ", " + esc(fmtK(m.karakterler_at)) : ""}` : ""}</p>`
           : `<p class="ck-bos-p">${KARSEC() ? "Henüz karakter seçmedin. Yediğiniz dönere göre bu dükkâna yakışanları seç." : "Henüz karakter seçilmedi."}</p>`}
-        ${KARSEC() ? `<button type="button" class="btn ${KAR(m).length ? "btn-line" : "btn-o"} full" data-karakter="${m.oneri_id}">${KAR(m).length ? "Karakterleri düzenle" : "Karakter seç"}</button>` : ""}
+        ${KARSEC() ? `<button type="button" class="btn ${KAR(m).length ? "btn-line" : "btn-o"} full" data-karakter="${m.oneri_id}">${KAR(m).length ? "Karakterleri ve yorumu düzenle" : "Karakter seç, yorum yaz"}</button>` : ""}
       </section>
       ${kayitHtml(m)}
     </article>`;
@@ -321,6 +321,8 @@
     if (!KARSEC() || !KA) return;
     const m = mekanBul(id); if (!m) return;
     let sec = KAR(m).slice(), kapi = KAPI(m).slice(); const ilk = sec.join(",") + "|" + kapi.join(",");
+    const kayit = benimPuan(m) || {}, Y0 = kayit.yorum || "";
+    const yorumDeg = () => { const t = modal.querySelector("[data-yorum]"); return t ? t.value.trim() : Y0; };
     const ciz2 = () => {
       $$(".kp-k", modal).forEach(b => { const k = b.dataset.k, on = sec.includes(k), d = kapi.includes(k);
         b.setAttribute("aria-pressed", String(on)); b.classList.toggle("kapida", d);
@@ -333,8 +335,9 @@
     modalAc(m.ad, `<div class="kp">
       <div class="kp-ana" data-ana></div>
       <div class="kp-grid">${KA.L.map(c => `<div class="kp-h"><button type="button" class="kp-k" data-k="${c.k}" aria-pressed="false" style="--kr:${c.renk}"><img src="${KA.img(c.k)}" alt="" width="96" height="96"><b>${esc(c.ad)}</b><small>${esc(c.kisa)}</small></button><button type="button" class="kp-d" data-d="${c.k}" hidden aria-pressed="false">Kapıya yapıştır</button></div>`).join("")}</div>
+      <label class="field kp-yorum"><span>Yorumun <small>(Tahsin ve Egemen'in yorumu dükkânın sayfasında görünür)</small></span><textarea data-yorum rows="4" maxlength="4000" placeholder="Tavuk, ekmek, sos, usta… Neyi sevdin, neyi sevmedin? Kısa ve samimi yaz.">${esc(Y0)}</textarea></label>
       <div class="kp-alt"><span data-say></span><button type="button" class="btn btn-line btn-sm" data-temizle>Temizle</button><button type="button" class="btn btn-o" data-kaydet>Kaydet</button></div>
-    </div>`, async () => sec.join(",") + "|" + kapi.join(",") === ilk || confirm("Kaydedilmemiş seçimin var. Yine de kapatılsın mı?"), true);
+    </div>`, async () => (sec.join(",") + "|" + kapi.join(",") === ilk && yorumDeg() === Y0.trim()) || confirm("Kaydedilmemiş seçimin var. Yine de kapatılsın mı?"), true);
     $(".kp-grid", modal).addEventListener("click", e => {
       const d = e.target.closest(".kp-d");
       if (d) { const k = d.dataset.d; if (kapi.includes(k)) kapi = kapi.filter(x => x !== k); else if (kapi.length < 3) kapi = [...kapi, k]; else toast("Kapıya en fazla 3 sticker yapıştırılabilir."); return ciz2(); }
@@ -346,11 +349,13 @@
     $("[data-temizle]", modal).addEventListener("click", () => { sec = []; kapi = []; ciz2(); });
     $("[data-kaydet]", modal).addEventListener("click", async e => {
       const btn = e.currentTarget; btn.disabled = true; btn.textContent = "Kaydediliyor…";
-      const { error } = await db.rpc("cekim_karakter_kaydet", { p_oneri: id, p_karakterler: sec, p_kapi: kapi });
+      let { error } = await db.rpc("cekim_karakter_kaydet", { p_oneri: id, p_karakterler: sec, p_kapi: kapi });
+      const yz = yorumDeg();
+      if (!error && yz !== Y0.trim()) ({ error } = await db.rpc("cekim_puan_kaydet", { p_oneri: id, p_puanlar: kayit.puanlar || {}, p_yorum: yz || null }));
       btn.disabled = false; btn.textContent = "Kaydet";
       if (error) return toast(/fetch|network/i.test(error.message) ? "İnternet yok gibi, bağlanınca tekrar dene." : "Kaydedilemedi: " + error.message);
       await kapat(true); await yenidenCiz();
-      toast(sec.length ? `Kaydedildi · ${sec.length} karakter, ${kapi.length} kapı sticker'ı` : "Karakterler temizlendi");
+      toast(sec.length ? `Kaydedildi · ${sec.length} karakter, ${kapi.length} kapı sticker'ı${yz ? ", yorumun" : ""}` : "Karakterler temizlendi");
     });
     ciz2();
   }
