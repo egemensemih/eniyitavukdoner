@@ -93,7 +93,8 @@
   const yt = $("#yt-link"); if (yt) yt.href = C.YOUTUBE_URL || "#";
   const IKON = {
     youtube: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.2a3 3 0 00-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 001 7.2 31 31 0 00.5 12a31 31 0 00.5 4.8 3 3 0 002.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 002.1-2.1 31 31 0 00.5-4.8 31 31 0 00-.5-4.8zM9.7 15.1V8.9L15.5 12z"/></svg>',
-    instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>'
+    instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
+    tiktok: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 3h-3.2v12.2a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.1a6.1 6.1 0 1 0 5.2 6V9.2a7.6 7.6 0 0 0 4.4 1.4V7.4a4.4 4.4 0 0 1-4.4-4.4z"/></svg>'
   };
   const sos = $("#sosyal");
   if (sos) sos.innerHTML = (C.SOSYAL || []).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${IKON[x.tur] || ""}<span>${esc(x.ad)}</span></a>`).join("");
@@ -446,12 +447,13 @@
   const of = $("#oner-form");
   bindIlIlce(of.il, of.ilce);
   const lnkCard = $("#lnk-card"), manual = $("#oner-manual"), elleBtn = $("[data-elle]", of);
+  const devam = $("#oner-devam"), devamAc = ac => { if (devam) devam.hidden = !ac; };
   const anahtar = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase(TR).replace(/[^a-z0-9]/g, "");
   const eslesen = (list, ad) => { const k = anahtar(ad); return k ? list.find(x => anahtar(x) === k) || null : null; };
   let YER = null, lnkT = null, lnkSon = "";
   const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0114 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
   function elle(acik, odak) {
-    manual.hidden = !acik; elleBtn.hidden = acik;
+    manual.hidden = !acik; elleBtn.hidden = acik; if (acik) devamAc(true);
     if (acik && odak) setTimeout(() => (of.mekan_adi.value ? of.il : of.mekan_adi).focus(), 30);
   }
   function kart(durum, html) { lnkCard.hidden = !durum; lnkCard.className = "lnk-card" + (durum ? " " + durum : ""); lnkCard.innerHTML = html || ""; }
@@ -468,11 +470,11 @@
     [of.mekan_adi, of.il, of.ilce].forEach(clearErr);
     const yer = [y.ilce && y.il !== "Yurt dışı" ? y.ilce.normalize("NFC").replace(/̇/g, "") : "", y.il === "Yurt dışı" ? y.ulke : y.il].filter(Boolean).join(", ");
     kart("ok", `<span class="lc-ico">${PIN}</span><div class="lc-txt"><b>${esc(y.ad)}</b><span>${esc(yer)}</span>${y.kapali ? `<em class="lc-warn">Google'a göre kalıcı olarak kapanmış</em>` : ""}</div><button type="button" class="linkish" data-duzelt>Düzelt</button>`);
-    elle(false); elleBtn.hidden = true;
+    elle(false); elleBtn.hidden = true; devamAc(true);
   }
   async function linkTani(url) {
     if (url === lnkSon) return; lnkSon = url; YER = null;
-    if (!url) { kart(null); if (manual.hidden) elleBtn.hidden = false; return; }
+    if (!url) { kart(null); if (manual.hidden) { elleBtn.hidden = false; devamAc(false); } return; }
     if (!/^https?:\/\/\S+\.\S+/i.test(url)) { kart("err", `<div class="lc-txt"><span>Bu bir link gibi görünmüyor. Google Maps'ten “Bağlantıyı kopyala” ile aldığın linki yapıştır.</span></div>`); return; }
     kart("load", `<span class="lc-spin" aria-hidden="true"></span><div class="lc-txt"><span>Mekân Google Maps'te tanınıyor…</span></div>`);
     const d = getDb(); let r = null;
@@ -520,7 +522,7 @@
     if (e.target.closest("[data-ipucu-ara]")) { const i = $("[data-ipucu-q]", lnkCard); ipucuAra((i.value || "").trim()); }
   });
   lnkCard.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[data-ipucu-q]")) { e.preventDefault(); ipucuAra(e.target.value.trim()); } });
-  function onerSifirla() { of.reset(); fillIlce(of.ilce, ""); YER = null; lnkSon = ""; kart(null); elle(false); }
+  function onerSifirla() { of.reset(); fillIlce(of.ilce, ""); YER = null; lnkSon = ""; kart(null); elle(false); devamAc(false); }
 
   of.addEventListener("submit", async e => {
     e.preventDefault(); if (of.web.value) return;

@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=17">
-<link rel="stylesheet" href="karakter.css?v=2">
+<link rel="stylesheet" href="karakter.css?v=3">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://eniyitavukdoner.com/#site","url":"https://eniyitavukdoner.com/","name":"eniyitavukdoner.com","alternateName":"En İyi Tavuk Döner","description":"Türkiye'nin en iyi tavuk dönerini arıyoruz: Türkiye Tavuk Dönerci Haritası, döner tasarlama ve dönerci önerme.","inLanguage":"tr-TR","publisher":{"@id":"https://eniyitavukdoner.com/#org"}},{"@type":"Organization","@id":"https://eniyitavukdoner.com/#org","name":"Denedik","url":"https://eniyitavukdoner.com/","logo":"https://eniyitavukdoner.com/apple-touch-icon.png","email":"eniyitavukdoner@gmail.com","sameAs":["https://www.youtube.com/@Denedik","https://www.youtube.com/@eniyitavukdoner","https://www.instagram.com/denedikco/","https://www.instagram.com/eniyitavukdoner/"]}]}</script>
 </head>
@@ -37,10 +37,9 @@
     </a>
     <nav class="links" id="links" aria-label="Bölümler">
       <a href="#harita">Harita</a>
+      <a href="#karakterler">Karakterler</a>
       <a href="#tasarla">Döneri tasarla</a>
       <a href="#oner">Mekân öner</a>
-      <a href="#karakterler">Karakterler</a>
-      <a href="#manifesto">Manifesto</a>
     </nav>
     <a class="btn btn-sm cta-nav" href="#haber">Bana haber ver</a>
     <button class="menu-btn" id="menu-btn" aria-label="Menüyü aç" aria-expanded="false" aria-controls="links"><span></span></button>
@@ -100,39 +99,41 @@
   <div class="wrap">
     <div class="sec-head rv">
       <div><span class="eyebrow">Harita</span><h2>Türkiye Tavuk Dönerci Haritası</h2></div>
-      <p class="lede">Gidip denediklerimiz, rotamızdakiler ve sizin önerdikleriniz tek haritada. Yakınındaki tavuk dönercileri bul, tek dokunuşla Google Maps'te aç.</p>
+      <p class="lede">Denediklerimiz sticker'larıyla, rotamızdakiler ve sizin önerileriniz tek haritada. Bir filtreye dokun, sadece onları gör.</p>
     </div>
-    <div class="dh-bar rv">
-      <div class="dh-chips" id="dh-chips" role="tablist" aria-label="Mekân türü">
-        <button type="button" role="tab" data-tur="" aria-selected="true">Tümü <em id="dc-all">0</em></button>
-        <button type="button" role="tab" data-tur="denedik" aria-selected="false"><i class="lg-pin"></i>Denedik <em id="dc-denedik">0</em></button>
-        <button type="button" role="tab" data-tur="rota" aria-selected="false"><i class="lg-rota"></i>Rotamızda <em id="dc-rota">0</em></button>
-        <button type="button" role="tab" data-tur="oneri" aria-selected="false"><i class="lg-dot"></i>Önerilenler <em id="dc-oneri">0</em></button>
+    <div class="dh-bar dh-bar2 rv">
+      <div class="dh-filtre" id="dh-chips" role="group" aria-label="Haritada neler görünsün?">
+        <button type="button" class="dhf f-den" data-tur="denedik" aria-pressed="true"><span class="dhf-i"><img src="karakter/kitir.webp?v=1" alt="" width="44" height="44"></span><span class="dhf-t"><b>Denediklerimiz</b><small><em id="dc-denedik">0</em> <span id="dc-denedik-n">dükkân · sticker'larıyla</span></small></span></button>
+        <button type="button" class="dhf f-rota" data-tur="rota" aria-pressed="true"><span class="dhf-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></span><span class="dhf-t"><b>Rotamızda</b><small><em id="dc-rota">0</em> dükkân · yakında gidiyoruz</small></span></button>
+        <button type="button" class="dhf f-oneri" data-tur="oneri" aria-pressed="true"><span class="dhf-i"><i></i></span><span class="dhf-t"><b>Önerilenler</b><small><em id="dc-oneri">0</em> yer · sizden gelenler</small></span></button>
       </div>
-      <div class="dh-tools">
-        <label class="dh-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="sr">Mekân ara</span><input type="search" id="dh-q" placeholder="Mekân ya da ilçe ara"></label>
-        <label class="dh-il"><span class="sr">İl</span><select id="dh-il"><option value="">Tüm iller</option></select></label>
-        <button type="button" class="btn btn-sm dh-near" id="dh-near"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>Yakınımdakiler</button>
-      </div>
+      <div class="dh-tools"><label class="dh-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="sr">Dükkân, ilçe ya da şehir ara</span><input type="search" id="dh-q" placeholder="Dükkân, ilçe ya da şehir ara"></label><button type="button" class="btn btn-sm dh-near" id="dh-near"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>Yakınımdakiler</button></div>
     </div>
     <div class="map-grid">
       <div class="map-box">
         <div id="map" role="region" aria-label="Türkiye Tavuk Dönerci Haritası"></div>
         <a class="map-buyut" id="dh-buyut" href="harita.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Büyük haritada aç</a>
         <div class="map-loading" id="map-loading">Harita yükleniyor…</div>
-        <div class="map-legend">
-          <span><i class="lg-pin"></i>Denedik (karakteriyle)</span>
-          <span><i class="lg-rota"></i>Rotamızda</span>
-          <span><i class="lg-dot"></i>Sizin önerdikleriniz</span>
-        </div>
       </div>
       <aside class="dh-list" aria-live="polite">
-        <div class="dh-head"><b id="dh-count">Mekânlar</b><small id="dh-sub">Önce denediklerimiz, sonra en çok önerilenler</small></div>
+        <div class="dh-head"><b id="dh-count">Mekânlar</b><small id="dh-sub">Önce denediklerimiz, sonra rotamız ve öneriler</small><button type="button" class="linkish dh-tum" id="dh-tum" hidden>Tümünü göster</button></div>
         <ol class="dh-items" id="dh-items"></ol>
         <div class="dh-foot"><span>Favori dönercin haritada yok mu?</span><a class="btn btn-o btn-sm" href="#oner">Mekân öner</a></div>
       </aside>
     </div>
     <p class="dh-note">Önerilen mekânlar incelendikten sonra haritaya eklenir. “Yakınımdakiler” konumunu yalnızca tarayıcında kullanır; hiçbir yere kaydedilmez.</p>
+  </div>
+</section>
+
+<!-- KARAKTERLER -->
+<section id="karakterler" class="sec kar-sec">
+  <div class="wrap">
+    <div class="kar-bas">
+      <div><span class="eyebrow">Karakterler</span><h2>Puan yok.<br><span class="bant">Karakter var.</span></h2></div>
+      <p class="lede">Hiçbir dükkâna puan vermiyoruz. Yediğimiz dönere bakıp her dükkâna karakterler yakıştırıyoruz; en çok yakışanı sticker olarak kapısına yapıştırıyoruz. Bir karaktere dokun, o karakterdeki dükkânları gör.</p>
+    </div>
+    <div class="kar-grid" id="kar-grid"></div>
+    <div class="kar-panel" id="kar-panel" hidden aria-live="polite"></div>
   </div>
 </section>
 
@@ -174,11 +175,11 @@
       <span class="eyebrow">Sokak istihbaratı</span>
       <h2>Gidip deneyelim: favori dönercini öner.</h2>
       <p class="lede">“Burası pek bilinmiyor ama tavuğu inanılmaz yapıyor” dediğin o ustayı anlat. Listeye alalım, belki bir sonraki bölüm orada.</p>
-      <ul class="promise">
-        <li>Her öneriyi tek tek okuyoruz.</li>
-        <li>En çok önerilen şehirler rotamıza giriyor.</li>
-        <li>İzin verirsen bölümde takma adınla teşekkür ediyoruz.</li>
-      </ul>
+      <ol class="adimlar">
+        <li><b>Linki yapıştır</b><span>Google Maps'ten dükkânın linkini kopyala; adı, ili, ilçesi kendiliğinden dolar.</span></li>
+        <li><b>Biz gidip deneriz</b><span>En çok önerilen yerler rotamıza girer. Hesabı biz öderiz, kimseden hediye almayız.</span></li>
+        <li><b>Sticker kapıya yapışır</b><span>Dükkânın karakterleri sayfasına ve haritaya eklenir, sticker'ları kapısına yapıştırılır.</span></li>
+      </ol>
     </div>
     <div class="card rv" id="oner-kart">
       <form id="oner-form" novalidate>
@@ -198,41 +199,18 @@
             <label class="field"><span>İlçe</span><select name="ilce" disabled></select></label>
           </div>
         </div>
-        <label class="field"><span>Neden gitmeliyiz? <small>(isteğe bağlı)</small></span><textarea name="neden" rows="3" maxlength="1000" placeholder="Örn: Tavuğu sulu, lavaşı ateşte çıtırtıyorlar…"></textarea></label>
-        <label class="field"><span>Takma adın <small>(isteğe bağlı)</small></span><input name="takma_ad" maxlength="60" placeholder="Örn: @donersever"></label>
         <input class="hp" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <label class="check"><input type="checkbox" name="yayin_izni"><span>Takma adımın ve öneri cümlemin Denedik videolarında ve sosyal medya hesaplarında gösterilmesine <b>izin veriyorum</b>. <small>(isteğe bağlı)</small></span></label>
+        <div class="oner-devam" id="oner-devam" hidden>
+        <label class="field"><span>Neden gitmeliyiz? <small>(isteğe bağlı)</small></span><textarea name="neden" rows="3" maxlength="1000" placeholder="Örn: Tavuğu sulu, lavaşı ateşte çıtırtıyorlar…"></textarea></label>
+        <details class="tesekkur"><summary>Bölümde adınla teşekkür edelim mi? <small>(isteğe bağlı)</small></summary>
+          <label class="field"><span>Takma adın</span><input name="takma_ad" maxlength="60" placeholder="Örn: @donersever"></label>
+          <label class="check"><input type="checkbox" name="yayin_izni"><span>Takma adımın ve öneri cümlemin Denedik videolarında ve sosyal medya hesaplarında gösterilmesine <b>izin veriyorum</b>.</span></label>
+        </details>
         <label class="check"><input type="checkbox" name="kvkk_onay" required><span><a href="kvkk.html#aydinlatma" target="_blank">Aydınlatma metnini</a> okudum ve anladım.</span></label>
         <button class="btn full" type="submit">Önerimi gönder</button>
+        </div>
         <p class="form-msg" role="status"></p>
       </form>
-    </div>
-  </div>
-</section>
-
-<!-- KARAKTERLER -->
-<section id="karakterler" class="sec kar-sec">
-  <div class="wrap">
-    <div class="kar-bas">
-      <div><span class="eyebrow">Karakterler</span><h2>Puan yok.<br><span class="bant">Karakter var.</span></h2></div>
-      <p class="lede">Hiçbir dükkâna puan vermiyoruz. Yediğimiz dönere bakıp her dükkâna karakterler yakıştırıyoruz; en çok yakışanı sticker olarak kapısına yapıştırıyoruz. Bir karaktere dokun, o karakterdeki dükkânları gör.</p>
-    </div>
-    <div class="kar-grid" id="kar-grid"></div>
-    <div class="kar-panel" id="kar-panel" hidden aria-live="polite"></div>
-  </div>
-</section>
-
-<!-- NASIL -->
-<section id="nasil" class="sec">
-  <div class="wrap">
-    <div class="sec-head rv">
-      <div><span class="eyebrow">Nasıl işliyor?</span><h2>Sen öner, biz gidip deneyelim.</h2></div>
-      <p class="lede">Rotamızı sizden gelen öneriler belirliyor. Gidiyor, yiyor, dükkâna karakterlerini yakıştırıp kapısına sticker'ını yapıştırıyoruz.</p>
-    </div>
-    <div class="how">
-      <div class="how-step rv"><span class="n">1</span><h3>Sen öner</h3><p>Google Maps linkini yapıştır, gerisini biz dolduralım. İstersen neden gitmemiz gerektiğini bir cümleyle anlat.</p></div>
-      <div class="how-step rv"><span class="n">2</span><h3>Biz gidip deneriz</h3><p>En çok önerilen şehirler rotamıza girer. Hesabı biz öderiz, kimseden hediye almayız.</p></div>
-      <div class="how-step rv"><span class="n">3</span><h3>Sticker kapıya yapışır</h3><p>Her bölümden sonra dükkânın karakterleri sayfasına ve haritaya eklenir. Ana karakterini de sticker olarak kapısına yapıştırırız.</p></div>
     </div>
   </div>
 </section>
@@ -307,7 +285,7 @@
       <div class="foot-cols">
         <div class="foot-col"><h4>Takip et</h4><div id="sosyal"></div></div>
         <div class="foot-col"><h4>Site</h4>
-          <a href="#harita">Harita</a><a href="#tasarla">Döneri tasarla</a><a href="#oner">Mekân öner</a><a href="#haber">Bana haber ver</a>
+          <a href="#harita">Harita</a><a href="#karakterler">Karakterler</a><a href="#tasarla">Döneri tasarla</a><a href="#oner">Mekân öner</a><a href="#haber">Bana haber ver</a><a href="/social-links/">Tüm hesaplarımız</a>
         </div>
         <div class="foot-col"><h4>Yasal</h4>
           <a href="kvkk.html#aydinlatma">KVKK aydınlatma metni</a><a href="kvkk.html#ileti">Ticari ileti onayı</a><a href="kvkk.html#cerez">Çerez bilgisi</a><a href="kvkk.html#basvuru">Veri başvurusu</a>
@@ -318,12 +296,12 @@
   </div>
 </footer>
 
-<script src="config.js?v=16"></script>
+<script src="config.js?v=17"></script>
 <script src="ilceler.js?v=14" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js" integrity="sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK" crossorigin="anonymous" defer></script>
 <script src="karakterler.js?v=2" defer></script>
-<script src="app.js?v=21" defer></script>
-<script src="harita.js?v=17" defer></script>
+<script src="app.js?v=22" defer></script>
+<script src="harita.js?v=18" defer></script>
 <script src="karakter-bolum.js?v=2" defer></script>
 </body>
 </html>

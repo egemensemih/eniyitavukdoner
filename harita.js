@@ -28,7 +28,8 @@
   const TR_BOUNDS = [[25.6, 35.7], [44.9, 42.2]];
   const TUR_AD = { denedik: "Denedik", rota: "Rotamızda", oneri: "Önerilen" };
   let MAP = null, ITEMS = [], MARKERS = new Map(), ME = null, MEMK = null, POP = null;
-  const F = { tur: "", il: "", q: "" };
+  const TUM = ["denedik", "rota", "oneri"];
+  const F = { turler: new Set(TUM), q: "" };
   // Ana sayfada telefonda liste kısa başlar (iç içe kaydırma yok), "daha göster" ile açılır
   const ADIM = !BUYUK && matchMedia("(max-width: 760px)").matches ? 6 : 40;
   let LIMIT = ADIM;
@@ -78,7 +79,7 @@
   const KAD = m => { const k = KK(m); return k ? KAR.bul(k).ad + " Dönerci" : "Denedik'te denendi"; };
   function visible() {
     const q = trNorm(F.q);
-    return ITEMS.filter(m => (!F.tur || m.tur === F.tur) && (!F.il || yerAd(m) === F.il) && (!q || m.ara.includes(q)));
+    return ITEMS.filter(m => F.turler.has(m.tur) && (!q || m.ara.includes(q)));
   }
   function sorted(list) {
     if (ME) return list.map(m => (m.km = km(ME, m), m)).sort((a, b) => a.km - b.km);
@@ -86,38 +87,35 @@
   }
   const FLAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>';
   function badge(m) {
-    if (m.tur === "denedik") return KK(m) ? `<span class="dh-b b-kar"><img src="${KAR.img(KK(m))}" alt="" width="40" height="40" loading="lazy"></span>` : `<span class="dh-b b-den">✓</span>`;
+    if (m.tur === "denedik") { const kl = KAR ? (KAR.kapi(m).length ? KAR.kapi(m) : (KK(m) ? [KK(m)] : [])) : []; return kl.length ? `<span class="dh-b dh-stk">${kl.map(k => `<img src="${KAR.img(k)}" alt="" width="46" height="46" loading="lazy">`).join("")}</span>` : `<span class="dh-b b-den">✓</span>`; }
     if (m.tur === "rota") return `<span class="dh-b b-rota">${FLAG}</span>`;
     return `<span class="dh-b b-oneri">${m.adet > 1 ? m.adet : ""}</span>`;
   }
   function metaLine(m) {
-    if (m.tur === "denedik") return `<span class="t-den">${esc(KAD(m))}</span>${m.bolum_url ? " · bölümü yayında" : ""}`;
+    if (m.tur === "denedik") return `<span class="t-den">${esc(KAR && KAR.sirali(m).length ? KAR.sirali(m).slice(0, 3).map(k => KAR.bul(k).ad).join(" · ") : KAD(m))}</span>${m.bolum_url ? " · bölümü yayında" : ""}`;
     if (m.tur === "rota") return `<span class="t-rota">Rotamızda</span> · yakında deniyoruz`;
     return `<span class="t-oneri">Önerilen</span> · ${m.adet > 1 ? m.adet + " kişi önerdi" : "1 kişi önerdi"}`;
   }
   function renderCounts() {
-    const base = ITEMS.filter(m => (!F.il || yerAd(m) === F.il));
-    $("#dc-all").textContent = base.length;
-    ["denedik", "rota", "oneri"].forEach(t => $("#dc-" + t).textContent = base.filter(m => m.tur === t).length);
-    // Hiç kaydı olmayan tür sekmesi gösterilmez ("Denedik 0" boş görünmesin)
-    ["denedik", "rota", "oneri"].forEach(t => { const b = $('#dh-chips [data-tur="' + t + '"]'); if (b) b.hidden = !ITEMS.some(m => m.tur === t) && F.tur !== t; });
-    const sel = $("#dh-il"), cur = sel.value;
-    const yerler = [...new Set(ITEMS.map(yerAd))].sort((a, b) => a.localeCompare(b, TR));
-    sel.innerHTML = `<option value="">Tüm iller</option>` + yerler.map(y => `<option${y === cur ? " selected" : ""}>${esc(y)}</option>`).join("");
+    const q = trNorm(F.q), say = t => ITEMS.filter(m => m.tur === t && (!q || m.ara.includes(q))).length;
+    TUM.forEach(t => { const e = $("#dc-" + t); if (e) { const n = say(t); e.textContent = n.toLocaleString(TR); e.hidden = t === "denedik" && !n; } });
+    const dz = $("#dc-denedik-n"); if (dz) dz.textContent = say("denedik") ? "dükkân · sticker'larıyla" : (ITEMS.length ? "ilk bölümle geliyor" : "dükkân · sticker'larıyla");
+    $$("#dh-chips [data-tur]").forEach(b => b.setAttribute("aria-pressed", String(F.turler.has(b.dataset.tur))));
+    const tm = $("#dh-tum"); if (tm) tm.hidden = F.turler.size === TUM.length;
   }
   function renderList() {
     const list = sorted(visible()), box = $("#dh-items");
     $("#dh-count").textContent = list.length ? `${list.length.toLocaleString(TR)} mekân` : "Mekânlar";
-    $("#dh-sub").textContent = ME ? "Sana en yakından uzağa" : "Önce denediklerimiz, sonra en çok önerilenler";
+    $("#dh-sub").textContent = ME ? "Sana en yakından uzağa" : "Önce denediklerimiz, sonra rotamız ve öneriler";
     if (!ITEMS.length) {
       box.innerHTML = `<li class="dh-empty"><b>Harita yeni doluyor.</b><span>Sizden gelen öneriler incelendikçe, rotamız netleştikçe ve her bölümle birlikte mekânlar burada belirecek.</span><a class="btn btn-o btn-sm" href="#oner">İlk öneriyi sen yap</a></li>`;
       return;
     }
-    if (!list.length) { box.innerHTML = `<li class="dh-empty"><b>Bu filtreyle mekân yok.</b><span>Farklı bir il ya da tür seç. Bildiğin bir yer varsa öner, listeye girsin.</span></li>`; return; }
+    if (!list.length) { box.innerHTML = `<li class="dh-empty"><b>Bu filtreyle mekân yok.</b><span>Aramayı değiştir ya da diğer filtreleri aç. Bildiğin bir yer varsa öner, listeye girsin.</span></li>`; return; }
     box.innerHTML = list.slice(0, LIMIT).map(m => `<li class="dh-item${m.tur === "denedik" ? " is-den" : ""}" data-key="${esc(m.key)}" tabindex="0">
         ${badge(m)}
         <div class="dh-txt"><b>${esc(m.ad)}</b><span class="dh-yer">${esc([m.ilce, yerAd(m)].filter(Boolean).join(", "))}${m.km != null && ME ? ` · <strong>${fmtKm(m.km)}</strong>` : ""}</span><span class="dh-meta">${metaLine(m)}</span></div>
-        <div class="dh-acts">${m.tur === "denedik" ? `<a class="dh-go" href="mekan.html?id=${m.id}">İncele</a>` : ""}<a class="dh-maps" href="${esc(mapsLink(m))}" target="_blank" rel="noopener" aria-label="${esc(m.ad)} Google Maps'te aç">Maps ↗</a></div>
+        <div class="dh-acts">${m.tur === "denedik" ? `<a class="dh-go" href="mekan.html?id=${m.id}">Sayfasını gör</a>` : ""}<a class="dh-maps" href="${esc(mapsLink(m))}" target="_blank" rel="noopener" aria-label="${esc(m.ad)} Google Maps'te aç">Maps ↗</a></div>
       </li>`).join("") + (list.length > LIMIT ? `<li class="dh-more"><button type="button" class="btn btn-line btn-sm" data-more>${(list.length - LIMIT).toLocaleString(TR)} mekân daha göster</button></li>` : "");
   }
   function popHtml(m) {
@@ -165,10 +163,14 @@
   }
   $("#dh-chips").addEventListener("click", e => {
     const b = e.target.closest("[data-tur]"); if (!b) return;
-    F.tur = b.dataset.tur; $$("#dh-chips [data-tur]").forEach(x => x.setAttribute("aria-selected", x === b));
-    applyFilters(false);
+    const t = b.dataset.tur;
+    if (F.turler.size === TUM.length) F.turler = new Set([t]);
+    else if (F.turler.has(t)) { F.turler.delete(t); if (!F.turler.size) F.turler = new Set(TUM); }
+    else F.turler.add(t);
+    applyFilters(F.turler.size < TUM.length);
+    if (F.turler.size === TUM.length && MAP && !ME) MAP.fitBounds(TR_BOUNDS, { padding: 16 });
   });
-  $("#dh-il").addEventListener("change", e => { F.il = e.target.value; applyFilters(true); if (!F.il && MAP && !ME) MAP.fitBounds(TR_BOUNDS, { padding: 16 }); });
+  const tumB = $("#dh-tum"); if (tumB) tumB.addEventListener("click", () => { F.turler = new Set(TUM); applyFilters(false); if (MAP && !ME) MAP.fitBounds(TR_BOUNDS, { padding: 16 }); });
   let qT; $("#dh-q").addEventListener("input", e => { clearTimeout(qT); qT = setTimeout(() => { F.q = e.target.value; applyFilters(!!F.q); }, 180); });
   $("#dh-near").addEventListener("click", () => {
     const b = $("#dh-near");
@@ -178,7 +180,7 @@
     navigator.geolocation.getCurrentPosition(p => {
       b.disabled = false; b.lastChild.textContent = "Yakınımdakiler"; b.classList.add("on");
       ME = { lat: p.coords.latitude, lng: p.coords.longitude };
-      F.il = ""; $("#dh-il").value = ""; applyFilters(false);
+      applyFilters(false);
       if (MAP) {
         if (!MEMK) { const el = document.createElement("div"); el.className = "me-dot"; MEMK = new maplibregl.Marker({ element: el }).setLngLat([ME.lng, ME.lat]).addTo(MAP); }
         const near = sorted(visible()).slice(0, 5).filter(m => m.km < 60);
@@ -270,7 +272,7 @@
 
   /* ---------- açılış ---------- */
   function filtreAdresi() {
-    const p = new URLSearchParams(); if (F.tur) p.set("tur", F.tur); if (F.il) p.set("il", F.il); if (F.q) p.set("q", F.q);
+    const p = new URLSearchParams(); if (F.turler.size < TUM.length) p.set("tur", [...F.turler].join(",")); if (F.q) p.set("q", F.q);
     const s = p.toString(); return "harita.html" + (s ? "?" + s : "");
   }
   function sheet(ac) {
@@ -281,10 +283,10 @@
     if (BUYUK) {
       const t = $("#hp-tutamac"); if (t) t.addEventListener("click", () => sheet(!$("#hp-list").classList.contains("acik")));
       const p = new URLSearchParams(location.search);
-      F.tur = ["denedik", "rota", "oneri"].includes(p.get("tur")) ? p.get("tur") : ""; F.il = (p.get("il") || "").slice(0, 40); F.q = (p.get("q") || "").slice(0, 60);
-      $("#dh-q").value = F.q; $$("#dh-chips [data-tur]").forEach(x => x.setAttribute("aria-selected", x.dataset.tur === F.tur));
+      const tl = (p.get("tur") || "").split(",").filter(t => TUM.includes(t)); if (tl.length) F.turler = new Set(tl);
+      F.q = (p.get("q") || p.get("il") || "").slice(0, 60); $("#dh-q").value = F.q;
     }
-    DATA_READY = fetchMapData().then(() => { renderCounts(); if (F.il) $("#dh-il").value = F.il; renderList(); });
+    DATA_READY = fetchMapData().then(() => { renderCounts(); renderList(); });
     if (BUYUK || !("IntersectionObserver" in window)) initMap();
     else { const mo = new IntersectionObserver(ents => { if (ents.some(e => e.isIntersecting)) { mo.disconnect(); initMap(); } }, { rootMargin: "600px 0px" }); mo.observe($("#map")); }
     const buyut = $("#dh-buyut");

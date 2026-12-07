@@ -140,3 +140,63 @@
   .gk-a{white-space:normal;width:100%}
 }
 @media(prefers-reduced-motion:reduce){.kapi-stk,.hero-stk .stk{animation:none}}
+
+/* v3 — harita: 3 filtre kartı */
+.dh-bar.dh-bar2,.dh-bar.hp-bar{flex-direction:column;align-items:stretch;gap:12px}
+.dh-filtre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dhf{appearance:none;font:inherit;cursor:pointer;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:18px;background:#fff;border:2.5px solid #000;color:var(--navy);box-shadow:4px 4px 0 var(--c);transition:transform .12s,box-shadow .12s,opacity .15s,filter .15s}
+.f-den{--c:var(--orange)}.f-rota{--c:var(--yellow)}.f-oneri{--c:#FFB37A}
+.dhf:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--c)}
+.dhf[aria-pressed=false]{opacity:.5;filter:grayscale(.85);box-shadow:none;transform:translate(3px,3px)}
+.dhf:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.dhf-i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.f-den .dhf-i img{width:46px;height:46px;transform:rotate(-8deg)}
+.f-rota .dhf-i{background:var(--yellow);border:2.5px solid var(--navy);color:var(--navy)}
+.f-rota .dhf-i svg{width:20px;height:20px}
+.f-oneri .dhf-i{background:#FFF0E5;border:2px dashed var(--orange)}
+.f-oneri .dhf-i i{width:16px;height:16px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 3px #fff}
+.dhf-t{min-width:0;display:flex;flex-direction:column;gap:1px}
+.dhf-t b{font-size:16px;font-weight:800;line-height:1.2}
+.dhf-t small{font-size:12.5px;color:var(--muted);font-weight:500;line-height:1.3}
+.dhf-t em{font-style:normal;font-weight:800;color:var(--navy)}
+.dh-bar.dh-bar2 .dh-tools,.dh-bar.hp-bar .dh-tools{display:flex;gap:10px}
+.dh-bar.dh-bar2 .dh-search,.dh-bar.hp-bar .dh-search{flex:1;grid-column:auto}
+.dh-bar.dh-bar2 .dh-search input,.dh-bar.hp-bar .dh-search input{width:100%}
+.dh-head{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+.dh-tum{margin-left:auto;font-size:13px;font-weight:700}
+.dh-item.is-den{grid-template-columns:auto minmax(0,1fr) auto;border:2px solid #000;border-radius:16px;box-shadow:4px 4px 0 var(--orange);background:#FFF8EE;margin:4px 4px 12px 2px}
+.dh-item.is-den:hover,.dh-item.is-den.on{background:#FFF0DC}
+.dh-item.is-den+.dh-item{border-top:0}
+.dh-b.dh-stk{width:auto;height:auto;display:flex;border-radius:0;background:none;padding-left:2px}
+.dh-stk img{width:46px;height:46px;transform:rotate(-7deg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.dh-stk img+img{margin-left:-22px;transform:rotate(6deg)}
+.dh-stk img+img+img{transform:rotate(-2deg)}
+.dh-item.is-den .dh-txt b{font-size:16px}
+.dh-item.is-den .dh-go{background:#000;color:#fff;border-color:#000}
+/* öneri: adımlar ve adım adım form */
+.adimlar{list-style:none;counter-reset:a;margin:28px 0 0;display:grid;gap:14px;padding:0}
+.adimlar li{counter-increment:a;display:grid;grid-template-columns:36px 1fr;gap:2px 12px;align-items:start}
+.adimlar li::before{content:counter(a);grid-row:span 2;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--orange);font-weight:800;display:grid;place-items:center;border:2.5px solid #000}
+.adimlar b{font-size:16px;line-height:1.3}
+.adimlar span{font-size:14.5px;opacity:.9;line-height:1.45}
+.oner-devam{display:contents}
+.oner-devam[hidden]{display:none!important}
+.oner-devam>*{animation:devam .35s ease both}
+@keyframes devam{from{opacity:0;transform:translateY(-6px)}}
+details.tesekkur{border:1.5px dashed var(--line-2);border-radius:14px;padding:10px 14px;background:rgba(255,255,255,.55)}
+details.tesekkur summary{cursor:pointer;font-weight:700;font-size:14.5px;color:var(--navy)}
+details.tesekkur summary small{font-weight:500;color:var(--muted)}
+details.tesekkur[open]{display:flex;flex-direction:column;gap:12px}
+/* mekân sayfası: sticker'lar sırayla yapışır */
+.mk-kapi .kapi-stk:nth-child(2){animation-delay:.28s}
+.mk-kapi .kapi-stk:nth-child(3){animation-delay:.56s}
+@media(max-width:760px){
+  .dh-filtre{grid-template-columns:1fr;gap:8px}
+  .dhf{padding:9px 12px}
+  .dhf-i,.f-den .dhf-i img{width:38px;height:38px}
+  .dh-bar.hp-bar .dh-filtre{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 6px}
+  .dh-bar.hp-bar .dhf{flex:none}
+  .dh-bar.hp-bar .dhf-t small{display:none}
+  .dh-item.is-den{grid-template-columns:auto minmax(0,1fr)}
+  .dh-item.is-den .dh-acts{grid-column:1/-1;justify-content:flex-start}
+}

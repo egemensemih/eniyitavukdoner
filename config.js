@@ -14,7 +14,9 @@ window.SITE_CONFIG = {
     { tur: "youtube",   ad: "@denedik",         url: "https://www.youtube.com/@Denedik" },
     { tur: "youtube",   ad: "@eniyitavukdoner", url: "https://www.youtube.com/@eniyitavukdoner" },
     { tur: "instagram", ad: "@denedikco",       url: "https://www.instagram.com/denedikco/" },
-    { tur: "instagram", ad: "@eniyitavukdoner", url: "https://www.instagram.com/eniyitavukdoner/" }
+    { tur: "instagram", ad: "@eniyitavukdoner", url: "https://www.instagram.com/eniyitavukdoner/" },
+    { tur: "tiktok",    ad: "@denedikco",       url: "https://www.tiktok.com/@denedikco" },
+    { tur: "tiktok",    ad: "@eniyitavukdoner", url: "https://www.tiktok.com/@eniyitavukdoner" }
   ],
 
   // İletişim / KVKK başvuru adresi (sitenin altında ve KVKK sayfasında görünür)
