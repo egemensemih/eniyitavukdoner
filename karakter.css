@@ -306,7 +306,10 @@ details.tesekkur[open]{display:flex;flex-direction:column;gap:12px}
 }
 @media (max-width:640px){
   .mk2-top{grid-template-columns:1fr;gap:10px}
-  .mk2-hero .mk-kapi{order:-1;justify-self:center;transform:scale(.85)}
+  .mk2-hero .mk-kapi{order:-1;justify-self:center}
+  .mk2-hero .mk-kapi.k1 .kapi-stk{width:170px;height:auto}
+  .mk2-hero .mk-kapi.k2 .kapi-stk,.mk2-hero .mk-kapi.k3 .kapi-stk{width:120px;height:auto}
+  .mk2-hero{padding-bottom:26px}
   .mk2-kart{padding:16px;box-shadow:4px 4px 0 var(--navy,#14213d)}
   .mk2-video-yok{grid-template-columns:auto 1fr}
   .mk2-abone{grid-column:1/-1}
