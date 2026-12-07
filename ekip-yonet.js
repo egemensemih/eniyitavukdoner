@@ -4,7 +4,7 @@
   const P = window.PANEL; if (!P) return;
   const $ = (s, r = document) => r.querySelector(s);
   const esc = P.esc, toast = P.toast;
-  const ROL = { ekip: "Çekim ekibi", puanci: "Puan verici", yonetici: "Süper yönetici" };
+  const ROL = { ekip: "Çekim ekibi", puanci: "Karakter seçici", yonetici: "Süper yönetici" };
   const SITE = { tahsin: "Tahsin", egemen: "Egemen" };
   const kok = $("#ekipy"); if (!kok) return;
   const fmtDT = s => new Date(s).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -71,7 +71,7 @@
   kok.addEventListener("change", async e => {
     const s = e.target.closest("[data-rol]"); if (!s) return;
     const u = L.find(x => x.kullanici_adi === s.closest("tr").dataset.k); if (!u) return;
-    const ek = s.value === "yonetici" ? " Süper yönetici bu yönetim paneline de girer, kişi ekleyip çıkarabilir." : s.value === "ekip" && u.site ? " Sitedeki puan sütunu bağlantısı kalkar." : "";
+    const ek = s.value === "yonetici" ? " Süper yönetici bu yönetim paneline de girer, kişi ekleyip çıkarabilir." : "";
     if (!(await P.confirmBox(`<b>${esc(u.ad)}</b> artık <b>${esc(ROL[s.value])}</b> olacak.${ek}`, "Rolü değiştir"))) { s.value = u.rol; return; }
     const d = await fn("rol", { kullanici_adi: u.kullanici_adi, rol: s.value, site: s.value === "ekip" ? null : u.site });
     if (d.error) { s.value = u.rol; return toast(d.error); }

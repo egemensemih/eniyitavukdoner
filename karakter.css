@@ -200,3 +200,19 @@ details.tesekkur[open]{display:flex;flex-direction:column;gap:12px}
   .dh-item.is-den{grid-template-columns:auto minmax(0,1fr)}
   .dh-item.is-den .dh-acts{grid-column:1/-1;justify-content:flex-start}
 }
+
+/* v4 — yönetim paneli: karakter seçimi */
+.ak-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ak{display:flex;flex-direction:column;border:1.5px solid var(--line-2);border-radius:14px;background:#fff;overflow:hidden}
+.ak:has(input[name="kar"]:checked){border-color:#000;box-shadow:3px 3px 0 #000}
+.ak-s{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer;font-size:13.5px}
+.ak-s input{width:18px;height:18px;flex:none;accent-color:var(--orange)}
+.ak-s img{width:40px;height:40px;flex:none}
+.ak-d{display:flex;align-items:center;gap:6px;padding:6px 10px;border-top:1px dashed var(--line-2);font-size:12.5px;font-weight:700;cursor:pointer;background:var(--paper)}
+.ak-d input{accent-color:#000}
+.ak:has(input[name="kapi"]:checked) .ak-d{background:#000;color:#fff}
+.ak-mini{display:inline-flex;align-items:center}
+.ak-mini img{width:30px;height:30px;border-radius:50%;opacity:.55}
+.ak-mini img.kapida{opacity:1}
+.ak-mini img+img{margin-left:-8px}
+.ak-mini em{font-style:normal;font-size:12px;font-weight:700;margin-left:4px;color:var(--muted)}

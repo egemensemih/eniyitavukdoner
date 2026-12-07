@@ -586,7 +586,10 @@
   const anahtar = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase(TR).replace(/[^a-z0-9]/g, "");
   const eslesen = (list, ad) => { const k = anahtar(ad); return k ? list.find(x => anahtar(x) === k) || null : null; };
   const temizAd = s => String(s || "").replace(/̇/g, "").normalize("NFC");
-  const DEG = new Map(); // mekan_id -> {tahsin:{}, egemen:{}}
+  const DEG = new Map(); // eski puanlar (artık gösterilmiyor)
+  const KA = window.KARAKTER;
+  const KARL = m => KA ? KA.sirali(m) : [];
+  const KAPL = m => KA ? KA.kapi(m) : [];
   async function degYukle(ids) {
     if (!ids.length) return;
     const { data } = await db.from("degerlendirmeler").select("*").in("mekan_id", ids);
@@ -602,20 +605,19 @@
   }
   function renderMekan() {
     const rows = D.mekan;
-    $("#t-mekan").innerHTML = `<thead><tr><th>Puan</th><th>Mekân</th><th>İl / ilçe</th>${KISI.map(k => `<th class="num">${esc(k.ad)}</th>`).join("")}<th>Bölüm</th><th>Yayında</th><th></th></tr></thead><tbody>` +
-      (rows.length ? rows.map(m => `<tr><td><span class="score-b">${fP(m.puan)}</span></td>
+    $("#t-mekan").innerHTML = `<thead><tr><th>Karakterler</th><th>Mekân</th><th>İl / ilçe</th><th>Bölüm</th><th>Yayında</th><th></th></tr></thead><tbody>` +
+      (rows.length ? rows.map(m => `<tr><td>${KARL(m).length ? `<span class="ak-mini">${KARL(m).slice(0, 4).map(k => `<img src="${KA.img(k)}" alt="${esc(KA.bul(k).ad)}" title="${esc(KA.bul(k).ad)}${KAPL(m).includes(k) ? " · kapıda" : ""}" width="30" height="30"${KAPL(m).includes(k) ? ' class="kapida"' : ""}>`).join("")}${KARL(m).length > 4 ? `<em>+${KARL(m).length - 4}</em>` : ""}</span>` : `<span class="sm" style="color:var(--orange-d)">seçilmedi</span>`}</td>
         <td><span class="nm">${esc(m.ad)}</span><div class="sm">${esc(m.puan_notu || "")}</div></td>
         <td>${esc(m.il === "Yurt dışı" ? (m.ulke || m.il) : m.il)}<div class="sm">${esc(m.ilce || "")}</div></td>
-        ${KISI.map(k => `<td class="num">${(m.atananlar || []).includes(k.k) ? `<b>${fP(m["puan_" + k.k])}</b>${degDurum(m, k.k)}` : `<span class="sm" data-tip="Atanmadı">—</span>`}</td>`).join("")}
         <td>${guvenli(m.bolum_url) ? `<a href="${esc(m.bolum_url)}" target="_blank" rel="noopener" style="color:var(--cobalt);font-weight:600">İzle ↗</a>` : `<span class="sm">—</span>`}</td>
         <td><label class="sw"><input type="checkbox" data-yayin="${m.id}"${m.yayinda ? " checked" : ""}><i></i></label></td>
         <td class="num" style="white-space:nowrap">${m.yayinda ? `<a class="icon-btn" href="mekan.html?id=${m.id}" target="_blank" rel="noopener">Sayfa ↗</a>` : ""}<button class="icon-btn" data-edit="${m.id}">Düzenle</button><button class="icon-btn danger" data-del-mek="${m.id}">Sil</button></td></tr>`).join("")
-        : `<tr><td colspan="${6 + KISI.length}" class="empty">Henüz mekân yok. Gittiğiniz ilk mekânı “Yeni mekân” ile ekleyin ya da Rota'dan “Gidildi” deyin.</td></tr>`) + "</tbody>";
+        : `<tr><td colspan="6" class="empty">Henüz mekân yok. Gittiğiniz ilk mekânı “Yeni mekân” ile ekleyin ya da Rota'dan “Gidildi” deyin.</td></tr>`) + "</tbody>";
   }
   $("#t-mekan").addEventListener("change", async e => {
     const c = e.target.closest("[data-yayin]"); if (!c) return;
     const id = +c.dataset.yayin, m = D.mekan.find(x => x.id === id);
-    if (c.checked && m.puan == null) { c.checked = false; return toast("Yayına almadan önce en az bir kişinin puanını girin."); }
+    if (c.checked && !KARL(m).length) { c.checked = false; return toast("Yayına almadan önce dükkânın karakterlerini seçin (Düzenle ya da çekim paneli)."); }
     const { error } = await db.from("mekanlar").update({ yayinda: c.checked }).eq("id", id);
     if (error) { c.checked = !c.checked; return toast("Güncellenemedi: " + error.message); }
     m.yayinda = c.checked; renderOzet(); toast(c.checked ? "Sitede yayında" : "Siteden kaldırıldı");
@@ -623,7 +625,7 @@
   $("#t-mekan").addEventListener("click", async e => {
     const ed = e.target.closest("[data-edit]"); if (ed) return mekanForm(D.mekan.find(x => x.id === +ed.dataset.edit));
     const dl = e.target.closest("[data-del-mek]"); if (!dl) return;
-    const id = +dl.dataset.delMek; if (!(await confirmBox("Bu mekân, Tahsin ve Egemen'in puanlarıyla birlikte kalıcı olarak silinecek."))) return;
+    const id = +dl.dataset.delMek; if (!(await confirmBox("Bu mekân siteden ve haritadan kalıcı olarak silinecek."))) return;
     const { error } = await db.from("mekanlar").delete().eq("id", id);
     if (error) return toast("Silinemedi: " + error.message); D.mekan = D.mekan.filter(x => x.id !== id); DEG.delete(id); renderAll(); toast("Silindi");
   });
@@ -676,8 +678,7 @@
 
   async function mekanForm(m, kaynak) {
     const isNew = !m.id;
-    if (!isNew && !DEG.has(m.id)) await degYukle([m.id]);
-    const dg = DEG.get(m.id) || {};
+    const kl0 = KARL(m), kp0 = KAPL(m);
     const yurt = m.il === "Yurt dışı";
     openModal(isNew ? "Yeni mekân" : "Mekânı düzenle", `<form id="mf" class="mf" novalidate>
       <section class="mf-s">
@@ -702,12 +703,9 @@
         <label class="field"><span>Etiketler <small>(virgülle)</small></span><input name="etiketler" value="${esc((m.etiketler || []).join(", "))}" placeholder="Lavaş, Sulu tavuk, Uygun fiyat"></label>
       </section>
       <section class="mf-s">
-        <div class="mf-th"><h4 class="mf-t">Değerlendirme</h4><span class="mf-ort">Mekân puanı <b data-ort>–</b><small>/100</small></span></div>
-        <p class="sm" style="margin:-4px 0 12px">Her kriteri 0–10 arası kaydırarak puanlayın. Dokunmadığınız kriter boş kalır, toplam girilenlerin ortalamasıyla 100'e ölçeklenir.</p>
-        <div class="atama"><span class="sm" style="font-weight:600;color:var(--navy)">Değerlendirecekler:</span>${KISI.map(k => `<label class="check"><input type="checkbox" name="ata_${k.k}"${(m.atananlar || ["tahsin", "egemen"]).includes(k.k) ? " checked" : ""}><span>${esc(k.ad)}</span></label>`).join("")}
-          <label class="check" data-tip="Kapatınca Tahsin ve Egemen puanlarını değiştiremez"><input type="checkbox" name="degerlendirme_acik"${m.degerlendirme_acik === false ? "" : " checked"}><span>Değerlendirme açık</span></label></div>
-        <p class="sm" style="margin:-2px 0 12px">Atanan kişi bu mekânı kendi panelinde (/panel/tahsin, /panel/egemen) görür ve puanlar. Burada değiştirdiğin sütun da kaydedilir; dokunmadığın sütun olduğu gibi kalır.</p>
-        <div class="dg-grid">${KISI.map((k, i) => puanKolon(k, dg[k.k], i)).join("")}</div>
+        <div class="mf-th"><h4 class="mf-t">Karakterler</h4><span class="sm" data-kar-say></span></div>
+        <p class="sm" style="margin:-4px 0 12px">Dükkâna yakışan karakterleri işaretle; kapıya yapıştıracağınız en fazla 3 sticker'ı ayrıca “Kapıda” ile seç. Çekim panelinde seçilenler buraya kendiliğinden gelir, burada değiştirince çekim paneline de yansır.</p>
+        ${KA ? `<div class="ak-grid">${KA.L.map(c => `<div class="ak"><label class="ak-s"><input type="checkbox" name="kar" value="${c.k}"${kl0.includes(c.k) ? " checked" : ""}><img src="${KA.img(c.k)}" alt="" width="48" height="48"><b>${esc(c.ad)}</b></label><label class="ak-d"><input type="checkbox" name="kapi" value="${c.k}"${kp0.includes(c.k) ? " checked" : ""}>Kapıda</label></div>`).join("")}</div>` : `<p class="sm">Karakter listesi yüklenemedi, sayfayı yenile.</p>`}
       </section>
       <section class="mf-s">
         <h4 class="mf-t">Fotoğraflar</h4>
@@ -731,12 +729,18 @@
     f.il.addEventListener("change", () => { const y = f.il.value === "Yurt dışı"; ilceW.hidden = y; ulkeW.hidden = !y; });
     const set = miniMap("mini-map", m.lat != null ? +m.lat : null, m.lng != null ? +m.lng : null, "#FF6A00", f);
 
-    // değerlendirme etkileşimi
-    const dgRoot = $(".dg-grid", f);
-    const kirli = new Set();
-    dgRoot.addEventListener("input", e => { const c = e.target.closest(".dg"); if (c) kirli.add(c.dataset.kisi); const r = e.target.closest(".dg-r"); if (!r) return; r.classList.remove("bos"); $("output", r).textContent = fP(e.target.value); puanTopla(f); });
-    dgRoot.addEventListener("click", e => { const x = e.target.closest(".dg-x"); if (!x) return; kirli.add(x.closest(".dg").dataset.kisi); const r = x.closest(".dg-r"); r.classList.add("bos"); $("output", r).textContent = "–"; puanTopla(f); });
-    puanTopla(f);
+    // karakter seçimi
+    const secKar = () => $$('input[name="kar"]', f).filter(i => i.checked).map(i => i.value);
+    const secKapi = () => $$('input[name="kapi"]', f).filter(i => i.checked).map(i => i.value);
+    const karSay = () => { const s = $("[data-kar-say]", f); if (s) s.textContent = `${secKar().length} karakter · ${secKapi().length}/3 kapıda`; };
+    f.addEventListener("change", e => {
+      const i = e.target; if (!i.matches('input[name="kar"], input[name="kapi"]')) return;
+      const k = i.value, kar = $(`input[name="kar"][value="${k}"]`, f), kapi = $(`input[name="kapi"][value="${k}"]`, f);
+      if (i.name === "kapi" && i.checked) { if (secKapi().length > 3) { i.checked = false; toast("Kapıya en fazla 3 sticker yapıştırılabilir."); } else kar.checked = true; }
+      if (i.name === "kar" && !i.checked) kapi.checked = false;
+      karSay();
+    });
+    karSay();
     if (!isNew) window.ETDP.fotoYoneticisi($("#mf-foto", f), db, m.id, { toast, onay: msg => confirmFoto(msg), url: C.SUPABASE_URL });
 
     // Google
@@ -784,15 +788,14 @@
       const lat = parseFloat(v("lat")), lng = parseFloat(v("lng"));
       if (!v("ad") || !v("il")) return toast("Mekân adı ve il gerekli.");
       if (isNaN(lat) || isNaN(lng)) return toast("Konumu seç: Maps linki yapıştır, ara ya da haritaya tıkla.");
-      const sonuc = puanTopla(f);
-      const herhangi = KISI.some(k => sonuc[k.k].toplam != null);
-      if (f.yayinda.checked && !herhangi) return toast("Yayınlamak için en az bir kişinin puanını girin.");
+      const karS = KA ? secKar() : kl0, kapiS = KA ? secKapi().filter(k => karS.includes(k)).slice(0, 3) : kp0;
+      if (f.yayinda.checked && !karS.length) return toast("Yayınlamak için en az bir karakter seçin.");
       const yurtd = v("il") === "Yurt dışı";
       const row = { ad: v("ad"), il: v("il"), ilce: yurtd ? null : (v("ilce") || null), ulke: yurtd ? (v("ulke") || null) : null, adres: v("adres") || null,
         puan_notu: v("puan_notu") || null, etiketler: v("etiketler") ? v("etiketler").split(",").map(s => s.trim()).filter(Boolean).slice(0, 12) : [],
         bolum_url: guvenli(v("bolum_url")) || null, maps_url: guvenli(v("maps_url")) || null, instagram: v("instagram") || null,
         ziyaret_tarihi: v("ziyaret_tarihi") || null, google_place_id: v("gid") || null, lat, lng, yayinda: f.yayinda.checked, aciklama: v("aciklama") || null,
-        atananlar: KISI.filter(k => f["ata_" + k.k].checked).map(k => k.k), degerlendirme_acik: f.degerlendirme_acik.checked };
+        karakterler: karS, kapi: kapiS };
       if (row.instagram) { const ig = window.ETDP.instaTemiz(row.instagram); if (ig === null) return toast("Instagram: @kullanici ya da instagram.com/kullanici yaz."); row.instagram = ig; }
       if (m.oneri_id) row.oneri_id = m.oneri_id;
       const btn = $(".mf-foot .btn-o", f); btn.disabled = true;
@@ -800,20 +803,14 @@
       let { data, error } = await q;
       if (error) { btn.disabled = false; return toast("Kaydedilemedi: " + error.message); }
       const id = data.id;
-      // değerlendirmeler
-      const up = [], sil = [];
-      KISI.forEach(k => { if (!isNew && !kirli.has(k.k)) return; const s = sonuc[k.k], yorum = (f["yorum_" + k.k].value || "").trim() || null;
-        if (Object.keys(s.puanlar).length || yorum) up.push({ mekan_id: id, kisi: k.k, puanlar: s.puanlar, yorum }); else sil.push(k.k); });
-      if (up.length) { const r = await db.from("degerlendirmeler").upsert(up, { onConflict: "mekan_id,kisi" }); if (r.error) toast("Puanlar kaydedilemedi: " + r.error.message); }
-      if (sil.length && !isNew) await db.from("degerlendirmeler").delete().eq("mekan_id", id).in("kisi", sil);
-      if (!isNew && kirli.size) DEG.delete(id);
+      // karakterler çekim paneliyle de eşitlensin
+      if (m.oneri_id) { const r2 = await db.from("mekan_onerileri").update({ karakterler: karS, kapi: kapiS, karakterler_kim: "Yönetici", karakterler_at: new Date().toISOString() }).eq("id", m.oneri_id); if (r2.error) console.warn(r2.error); }
       if (isNew && row.yayinda) await db.from("mekanlar").update({ yayinda: true }).eq("id", id);
       ({ data } = await db.from("mekanlar").select("*").eq("id", id).single());
-      DEG.delete(id); await degYukle([id]);
       if (isNew) D.mekan.unshift(data); else D.mekan[D.mekan.findIndex(x => x.id === m.id)] = data;
       if (m.oneri_id) { await db.from("mekan_onerileri").update({ durum: "gidildi" }).eq("id", m.oneri_id); const o = D.oneri.find(x => x.id === m.oneri_id); if (o) o.durum = "gidildi"; }
       closeModal(); renderAll(); if (m.oneri_id) goTab("mekan");
-      toast(data.yayinda ? `Kaydedildi, sitede yayında · ${fP(data.puan)}/100` : "Taslak olarak kaydedildi");
+      toast(data.yayinda ? "Kaydedildi, sitede yayında" : "Taslak olarak kaydedildi");
     });
   }
 

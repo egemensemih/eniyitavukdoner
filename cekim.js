@@ -70,7 +70,7 @@
   }
 
   /* ---------- veri ---------- */
-  const ROL_AD = { ekip: "çekim ekibi", puanci: "puan verici", yonetici: "süper yönetici" };
+  const ROL_AD = { ekip: "çekim ekibi", puanci: "karakter seçici", yonetici: "süper yönetici" };
   const ort = L => { const t = (L || []).filter(p => p.toplam != null); return t.length ? t.reduce((a, p) => a + Number(p.toplam), 0) / t.length : null; };
   let D = null, BEN = null, SEC = null, SON_JSON = "";
   const KARSEC = () => !!(BEN && ((BEN.kullanici_adi && (BEN.rol === "puanci" || BEN.rol === "yonetici")) || BEN.admin));
