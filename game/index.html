@@ -1183,6 +1183,23 @@ html.full .game { height: 100%; height: 100dvh; }
 .game[data-mode="short"] .frhero .frmap { max-height: 104px; }
 .game[data-mode="short"] .frhero .fleg { display: none; }
 .game[data-mode="short"] .frhero .fbig { font-size: 22px; }
+
+/* 18.6 — yatay telefon düzeltmeleri (TestFlight geri bildirimi) */
+.iart svg { overflow: hidden; }
+.game[data-mode="short"] .intro-in { width: min(740px, 100%); height: min(310px, 100%); }
+.game[data-mode="short"] .iart { flex: 0 0 46%; }
+.game[data-mode="short"] .itx { overflow: auto; padding: 18px 22px; }
+.game[data-mode="short"] .itx h2 { font-size: 19px; margin: 10px 0 6px; }
+.game[data-mode="short"] .itx p { font-size: 13.5px; }
+.game[data-mode="short"] .irow { margin-top: auto; padding-top: 14px; }
+/* puan rozeti para kartının içinde kalır */
+.game[data-mode="short"] .pz { margin-left: 0; max-width: 100%; }
+/* alttaki uyarı çubuğu iki yan sütunun arasına tam oturur */
+.game[data-mode="short"] .nextbar { left: calc(8px + var(--sl) + 152px + 10px); right: calc(8px + var(--sr) + 92px + 10px); transform: none; max-width: none; }
+.game[data-mode="short"] .nextbar:active { transform: scale(.98); }
+/* kart: her zaman sağda, bölüm çubuğunun yanında, tam boy; açıkken alttaki çubuk gizlenir */
+.game[data-mode="short"] .card { height: calc(100% - 16px - var(--st) - var(--sb)); }
+.game[data-mode="short"].cardon .nextbar { display: none; }
 </style>
 </head>
 <body>
@@ -1275,7 +1292,7 @@ html.full .game { height: 100%; height: 100dvh; }
     </div>
   </div>
 </div>
-<div class="caption"><span><b>eniyitavukdoner.com</b> · döner oyunu · sürüm 18.5</span><span>Oyun kendiliğinden kaydedilir</span></div>
+<div class="caption"><span><b>eniyitavukdoner.com</b> · döner oyunu · sürüm 18.6</span><span>Oyun kendiliğinden kaydedilir</span></div>
 </div>
 
 <script>(function(){var e=window.self!==window.top,m=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<820);if(e)document.body.classList.add('embed');if(e||m)document.documentElement.classList.add('full');})();</script>
@@ -7337,7 +7354,9 @@ const rozetIc = { doner: 'skewer', para: 'coin', tik: 'check', kalp: 'heart', ya
 /* ---------- açılış hikâyesi ---------- */
 function introArt(i) {
   const W = 320, H = 170;
-  const wrap = (bg, inner) => `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="${W}" height="${H}" fill="${bg}"/>${inner}</svg>`;
+  // görsel hiç kırpılmaz (meet); kutu görselden uzunsa gökyüzü yukarı, toprak aşağı uzar
+  const GR = [[132, '#A9CC84'], [120, '#E9DFCB'], [128, '#B6D98C'], [126, '#DDE4F6']][i];
+  const wrap = (bg, inner) => `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="-600" y="-400" width="${W + 1200}" height="${H + 800}" fill="${bg}"/><rect x="-600" y="${GR[0]}" width="${W + 1200}" height="600" fill="${GR[1]}"/>${inner}</svg>`;
   if (i === 0) {
     // harita: şehir şehir aranan döner
     let s = '<path d="M-10 120 Q60 80 120 104 T250 84 T340 96 V180 H-10Z" fill="#BFD9A0"/><path d="M-10 140 Q80 108 150 130 T340 120 V180 H-10Z" fill="#A9CC84"/>';
@@ -8350,7 +8369,7 @@ function openCard(id, el) {
   UI.cardId = id; UI.cardEl = el;
   setSelected(id); setHover(null);
   const box = $('card');
-  box.hidden = false;
+  box.hidden = false; $('game').classList.add('cardon');
   box.innerHTML = `<header></header><div class="cs"></div><div class="cr"><div class="cb"></div><div class="ca"></div></div>`;
   box._hk = null; box._side = '';
   box.scrollTop = 0;
@@ -8523,8 +8542,9 @@ function placeCard(el) {
   const gr = g.getBoundingClientRect(), r = el && el.isConnected ? el.getBoundingClientRect() : null;
   if (mode === 'short') {
     // yan sütunlar (para, akış, bölümler) hep görünür kalsın: kart ortadaki alanda açılır
-    const sf = VIEW.safe, cx = r && r.width ? r.left - gr.left + r.width / 2 : gw, w = Math.round(Math.min(320, sf.w - 8));
-    box._side = cx > sf.x + sf.w / 2 ? 'side-l' : 'side-r'; box.classList.add(box._side);
+    // yatay telefon: kart her zaman aynı yerde, sağdaki bölüm çubuğunun yanında tam boy açılır
+    const sf = VIEW.safe, w = Math.round(Math.min(340, sf.w - 8));
+    box._side = 'side-r'; box.classList.add(box._side);
     box.style.width = w + 'px'; box.style.right = 'auto';
     box.style.left = Math.round(box._side === 'side-l' ? sf.x + 2 : sf.x + sf.w - w - 2) + 'px';
     return;
@@ -8556,7 +8576,7 @@ function cardDo(d) {
 }
 function closeCard() {
   const box = $('card'); if (box.hidden) return;
-  box.hidden = true; box.classList.remove('wide'); UI.cardId = null; UI.cardEl = null; setSelected(null); UI.pulseAct = null;
+  box.hidden = true; $('game').classList.remove('cardon'); box.classList.remove('wide'); UI.cardId = null; UI.cardEl = null; setSelected(null); UI.pulseAct = null;
 }
 
 /* ---------- menü, yardım, iflas ---------- */
