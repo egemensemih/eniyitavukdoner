@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://glonoumtcfrzjybuslnw.supabase.co wss://glonoumtcfrzjybuslnw.supabase.co https://tiles.openfreemap.org; worker-src 'self' blob:; child-src blob:; object-src 'none'; base-uri 'self'">
+<title>Taslak · Pano | eniyitavukdoner.com</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
+<link rel="stylesheet" href="/style.css?v=17">
+<link rel="stylesheet" href="/panel.css?v=17">
+<link rel="stylesheet" href="/karakter.css?v=7">
+<link rel="stylesheet" href="pano.css?v=1">
+</head>
+<body class="pnl">
+<div class="ts-bant">Taslak · <b>gerçek ve güncel verilerin</b> okunuyor · tıkladığın hiçbir şey kaydedilmez, sayfayı yenileyince geri döner</div>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="/" target="_blank"><img src="/favicon.svg" alt="" width="30" height="30"><span>eniyitavukdoner<b>.com</b></span></a>
+    <span class="top-tag">Panel</span>
+    <nav class="tabs" id="tabs" role="tablist">
+      <button role="tab" data-tab="dukkan" aria-selected="true">Dükkânlar</button>
+      <button role="tab" data-tab="bolum">Bölümler</button>
+      <button role="tab" data-tab="diger">Diğer ▾</button>
+    </nav>
+    <div class="me"><a class="btn btn-line btn-sm" href="/panel.html">Bugünkü panel</a></div>
+  </header>
+  <main class="pmain" id="icerik"><p class="empty">Yükleniyor…</p></main>
+</div>
+<div class="modal" id="modal" hidden><div class="modal-bg" data-close></div><div class="modal-card wide" role="dialog" aria-modal="true"><div class="modal-h"><h3 id="modal-title"></h3><button class="x" data-close aria-label="Kapat">×</button></div><div id="modal-body"></div></div></div>
+<div class="ts-toast" id="toast" hidden></div>
+<script src="/config.js?v=16"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js" integrity="sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js" integrity="sha384-5+cfbwT0iiub6VsQAdn6yz16nr6sDiQoHx6tm4O8OVYXHYOxcffFmCJBL0dgdvGp" crossorigin="anonymous" defer></script>
+<script src="/karakterler.js?v=2"></script>
+<script src="pano.js?v=1" defer></script>
+</body>
+</html>
