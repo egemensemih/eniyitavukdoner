@@ -131,7 +131,7 @@ function tick(dt) {
   const c = sim.player.act; snd.sizzle(playing && !paused ? (c === 'carve' ? .07 : .012) : 0); if (playing && !paused) snd.music(sim.rush > 0);
   view.frame(paused ? Math.min(dt, .0001) : dt); floats.up(dt, view); hud(dt);
 }
-function loop(t) { requestAnimationFrame(loop); if (!last) { last = t; return; } const dt = Math.min(.1, (t - last) / 1000); last = t; if (document.hidden || window.__dur) return; tick(dt); if (cfg.grafik === 'auto' && playing && !paused && q > 0) { fpsN++; fpsT += dt; if (fpsT > 2.5) { if (fpsN / fpsT < 46) { if (++slow >= 2) { slow = 0; view.quality(--q); } } else slow = 0; fpsN = fpsT = 0; } } }
+function loop(t) { requestAnimationFrame(loop); if (!last) { last = t; return; } const dt = Math.min(.1, (t - last) / 1000); last = t; if (document.hidden || window.__dur) return; tick(dt); if (cfg.grafik === 'auto' && playing && !paused && q > 0) { fpsN++; fpsT += dt; if (fpsT > 2.5) { if (fpsN / fpsT < 46 && fpsN / fpsT > 9) { if (++slow >= 2) { slow = 0; view.quality(--q); } } else slow = 0; fpsN = fpsT = 0; } } }
 const boot = () => { view.world.sign(cfg.ad || 'Dön Usta'); view.reset(sim); view.quality(q); view.over = true; document.body.classList.add('hazir'); requestAnimationFrame(loop); };
 Promise.race([Promise.all(['600', '800', '900'].map(w => document.fonts.load(`${w} 20px Poppins`, 'AĞİŞşğı₺'))), new Promise(r => setTimeout(r, 2500))]).then(boot, boot);
 window.__oyun = { joy, get sheet() { return sheet; }, get paused() { return paused; }, get sim() { return sim; }, view, tick, open, close, start, Sim };
