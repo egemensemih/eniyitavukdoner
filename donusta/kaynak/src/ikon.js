@@ -1,0 +1,7 @@
+import * as T from 'three'; import * as M from './models.js';
+const R = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(1024, 1024); R.shadowMap.enabled = true; document.body.append(R.domElement);
+const S = new T.Scene(); const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#2742c4'; g.fillRect(0, 0, 512, 512); g.translate(256, 300); for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); g.fillStyle = '#3554e0'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-52, -600); g.lineTo(52, -600); g.fill(); } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; S.background = t;
+S.add(new T.HemisphereLight('#fff', '#ffcf9a', 1.9)); const d = new T.DirectionalLight('#fff1d6', 2.5); d.position.set(-2, 4, 5); d.castShadow = true; S.add(d);
+const u = M.makeChar('i', M.USTA); u.position.set(.3, -.1, 0); u.rotation.y = -.16; u.userData.aL.rotation.x = -1.2; S.add(u);
+const cone = new T.Mesh(M.coneGeo(), M.mat); cone.scale.set(1.12, 1.35, 1.12); cone.position.set(-.5, .02, -.35); S.add(cone); const k = new M.Kit().cyl(.025, .025, 2, '#cfd6e0', -.5, 0, -.35).sph(.16, '#e2412e', -.5, 1.55, -.35, { s: [1, .8, 1] }).sph(.05, '#cfd6e0', -.5, 1.8, -.35); S.add(k.mesh({ ao: 0 }));
+const cam = new T.PerspectiveCamera(24, 1, .1, 20); cam.position.set(-.05, 1.12, 4.1); cam.lookAt(-.05, .93, 0); R.render(S, cam); window.done = 1;
