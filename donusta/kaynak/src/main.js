@@ -89,7 +89,7 @@ function draw() {
     for (const u of UPGRADES) { const lv = sim.up[u.id], mx = lv >= u.max, c = sim.upCost(u), r = el('div', 'kart'); r.innerHTML = `<span class="ik"><svg viewBox="0 0 24 24"><path d="${UI[u.id]}"/></svg></span><div class="yz"><b></b><small></small><span class="nok">${Array.from({ length: u.max }, (_, i) => `<i${i < lv ? ' class="d"' : ''}></i>`).join('')}</span></div>`; r.querySelector('b').textContent = u.name; r.querySelector('small').textContent = u.desc; const b = el('button', 'al' + (mx ? ' son' : sim.money < c ? ' yok' : ''), mx ? 'Tam' : short(c) + ' ₺'); b.disabled = mx; b.setAttribute('aria-label', u.name + (mx ? ', son seviye' : ', ' + c + ' lira')); b.onclick = () => { if (sim.upgrade(u.id)) { snd.play('build'); hap('MEDIUM'); events(); const s = l.scrollTop; draw(); $('#panel .liste').scrollTop = s; save(); } else { snd.play('no'); b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); } }; r.append(b); l.append(r); } p.append(l);
   }
   if (sheet === 'hire') {
-    const h = sim.pendingHire(); if (!h) return close(); head(h.name + ' seç', false); p.append(el('p', 'alt', 'Üç aday var. Dükkânına hangisi yakışır?')); const l = el('div', 'aday'); const role = h.id.replace(/\d$/, '');
+    const h = sim.pendingHire(); if (!h) return close(); head(h.name + ' seç', false); const role = h.id.replace(/\d$/, ''); p.append(el('p', 'alt', ISI[role])); const l = el('div', 'aday');
     for (const c of (sim._cand = sim._cand || sim.candidates())) { const b = el('button', 'kisi ' + c.t), i = el('img'); i.alt = ''; i.src = view.portrait(staffLook(role, c), role + c.g + c.l); b.append(i, el('b', '', c.n), el('span', 'huy', TRAITS[c.t].name), el('small', '', TRAITS[c.t].desc)); b.onclick = () => { sim._cand = null; sim.hire(h.id, c); toast(c.n + ' işe başladı', TRAITS[c.t].name, 'sari'); close(); }; l.append(b); } p.append(l);
   }
   if (sheet === 'ayar') {
@@ -107,6 +107,7 @@ function draw() {
     head('Hoş geldin', false); p.append(el('p', 'alt', 'Sen yokken ekip dükkânı açık tuttu.')); const b = el('div', 'kasa buyuk'); b.innerHTML = `<img src="${iconURL('cash')}" alt=""><b></b>`; b.lastChild.textContent = '+' + short(away); p.append(b); const f = el('footer'), a = el('button', 'ana', 'Parayı al'); a.onclick = () => { sim.money += away; away = 0; snd.play('cash'); hap('MEDIUM'); close(); }; f.append(a); p.append(f);
   }
 }
+const ISI = { cashier: 'Kasada durur, siparişleri senin yerine verir.', carver: 'Döneri keser, eti tezgâha kendisi götürür.', wrapper: 'Dürümü sarar, kasaya kendisi götürür.', runner: 'Et, dürüm, patates ve ayranı sürekli taşır.', komi: 'Masaları toplar, bahşişleri sana getirir.', manager: 'Kasadaki parayı senin yerine toplar.' };
 const clean = s => s.replace(/\s+/g, ' ').trim().slice(0, 18) || 'Dön Usta';
 let away = 0;
 function start(s) { sim = s; shown = s.money; document.body.classList.remove('rush'); view.reset(s); view.quality(q); view.over = false; save(); }

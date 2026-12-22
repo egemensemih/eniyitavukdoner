@@ -182,7 +182,7 @@ export class Sim {
     [[2.9, 0.3], [-2.3, 0.9]].forEach((p, i) => add('komi' + i, 'komi', i, ...p, 0));
     add('manager', 'manager', 0, ...L.manager, -0.6);
     for (const w of want) if (!this.staff.some(s => s.id === w.id))
-      this.staff.push({ ...w, hx: w.x, hz: w.z, speed: 0, bag: [], path: [], st: 'idle', cd: 0, job: null, uid: this.uid++ });
+      this.staff.push({ ...w, hx: w.x, hz: w.z, ha: w.a, speed: 0, bag: [], path: [], st: 'idle', cd: 0, job: null, uid: this.uid++ });
     this.buildObstacles();
   }
 
@@ -349,7 +349,7 @@ export class Sim {
     return STOCK_CAP - this.stock[type] - this.carried(type);
   }
   take(e, src, type, from) {
-    const cap = e.player ? this.capacity : 3 + (this.up.ekip >> 1);
+    const cap = e.player ? this.capacity : (e.role === 'runner' ? 3 : 4) + (this.up.ekip >> 1);
     if (e.bag.length >= cap || src[from] <= 0) return false;
     const extra = e.player && this.paket.on && this.paket.need[type] ? this.paket.need[type] : 0;
     if (this.room(type) + extra <= 0) return false;
@@ -379,14 +379,14 @@ export class Sim {
       if (s.swap > 0) { s.swap -= dt; if (s.swap <= 0) s.left = 60; s.busy = 0; return; }
       if (s.gold > 0) s.gold -= dt; else if (this.step >= 5 && (s.goldNext -= dt) <= 0) { s.gold = 8; s.goldNext = this.rand(38, 60); this.emit('gold', { i }); }
       const ates = 1 + this.up.ates * 0.16; let r = 0;
-      if (s.busy) r += 1.5; if (this.has('carver' + i)) r += 0.62 * this.mulOf('carver' + i);
+      if (s.busy) r += 1.5; if (this.atWork('carver' + i)) r += 0.62 * this.mulOf('carver' + i);
       s.working = r > 0 && s.tray < s.cap;
       if (s.working) { s.prog += r * ates * dt; if (s.prog >= 1) { s.prog = 0; const n = Math.min(s.cap - s.tray, s.gold > 0 ? 2 : 1); s.tray += n; s.left -= n; this.emit('cut', { i, gold: s.gold > 0, me: s.busy }); if (s.gold > 0 && s.busy) this.track('gold', n); if (s.left <= 0) { s.swap = 1.6; this.emit('swap', { i }); } } }
       s.busy = 0;
     });
     this.wraps.forEach((w, i) => {
       if (i && !this.has('wrap1')) return;
-      let r = 0; if (w.busy) r += 1.45; if (this.has('wrapper' + i)) r += 0.62 * this.mulOf('wrapper' + i);
+      let r = 0; if (w.busy) r += 1.45; if (this.atWork('wrapper' + i)) r += 0.62 * this.mulOf('wrapper' + i);
       w.working = r > 0 && w.in > 0 && w.out < w.cap;
       if (w.working) { w.prog += r * (1 + this.up.el * 0.16) * dt; if (w.prog >= 1) { w.prog = 0; w.in--; w.out++; this.emit('wrap', { i, me: w.busy }); } }
       w.busy = 0;
@@ -459,6 +459,7 @@ export class Sim {
       e.cd -= dt;
       if (e.role === 'manager') { this.turn(e, -0.6, dt * 8); if (this.cash > 1 && (this.mgrT -= dt) <= 0) { this.mgrT = 1.2; this.collect(e); } continue; }
       if (e.role === 'komi') { this.uKomi(e, sp, dt); continue; }
+      if (e.role === 'carver' || e.role === 'wrapper') { this.uMaker(e, sp, dt); continue; }
       if (e.role !== 'runner') { e.speed = 0; continue; }
       if (e.st === 'idle') {
         const jobs = []; const claimed = src => this.staff.some(o => o !== e && o.st === 'fetch' && o.job?.src === src);
@@ -494,6 +495,34 @@ export class Sim {
         }
       }
     }
+  }
+  atWork(id) { const e = this.staff.find(o => o.id === id); return !!e && e.st === 'idle'; }
+  // Usta kestiği eti tezgâha, dürümcü sardığı dürümü kasaya kendisi götürür. Çırak varsa ancak tepsi dolunca yardım eder.
+  uMaker(e, sp, dt) {
+    const carver = e.role === 'carver', type = carver ? 'et' : 'durum', st = carver ? this.spits[e.i] : this.wraps[e.i], key = carver ? 'tray' : 'out', help = this.has('runner0');
+    if (e.st === 'idle') {
+      e.speed = 0; this.turn(e, e.ha, dt * 10); const n = st[key], room = this.room(type);
+      const need = carver ? Math.min(...this.wraps.filter(w => !w.i || this.has('wrap1')).map(w => w.in)) <= 3 : this.stock.durum <= 8;
+      const go = help ? n >= st.cap - 1 : carver ? n >= 3 : n >= 3 || (n > 0 && st.in === 0);
+      e.wait = go && need && room > 0 ? (e.wait || 0) + dt : 0;
+      if (e.wait > 0.25) { e.st = 'load'; e.wait = 0; }
+      return;
+    }
+    if (e.st === 'load') {
+      e.speed = 0; e.wait += dt; if (e.cd > 0) return;
+      if (e.bag.length < 4 && this.take(e, st, type, key)) { e.cd = 0.1; this.emit('move', { type, from: (carver ? 'spit' : 'wrap') + e.i, to: e.uid }); return; }
+      if (e.bag.length) { e.st = 'bring'; e.dst = this.dstFor(type); } else e.st = 'idle'; return;
+    }
+    if (e.st === 'bring') {
+      const z = this.zoneOf(e.dst); this.go(e, z[0], z[1]); if (!this.walk(e, sp, dt)) return;
+      this.turn(e, e.dst === 'kasa' ? 0 : Math.PI, dt * 8);
+      if (e.cd <= 0 && e.bag.length) {
+        if (e.dst === 'kasa') { if (this.stock.durum < STOCK_CAP) { this.drop(e, type); this.stock.durum++; e.cd = 0.1; this.emit('move', { type, from: e.uid, to: 'kasa' }); } }
+        else { const w = this.wraps[+e.dst.slice(-1)]; if (w.in < w.inCap) { this.drop(e, type); w.in++; e.cd = 0.1; this.emit('move', { type, from: e.uid, to: e.dst }); } else e.dst = this.dstFor('et'); }
+      }
+      if (!e.bag.length) e.st = 'home'; return;
+    }
+    this.go(e, e.hx, e.hz); if (this.walk(e, sp, dt)) { e.st = 'idle'; e.wait = 0; e.ta = undefined; }
   }
   dstFor(type) { if (type !== 'et') return 'kasa'; return this.has('wrap1') && this.wraps[1].in < this.wraps[0].in ? 'wrap1' : 'wrap0'; }
   zoneOf(id) { if (id === 'kasa') return L.kasa.zone; const k = id.slice(0, -1); return k === 'spit' ? L.spits[+id.slice(-1)].zone : k === 'wrap' ? L.wraps[+id.slice(-1)].zone : L[id].zone; }

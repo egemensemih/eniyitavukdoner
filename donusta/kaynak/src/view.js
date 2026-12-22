@@ -53,6 +53,7 @@ export class View {
     this.arrow = this.sprite(.95); this.arrow.material.map = canvasTex(128, 128, g => { g.lineJoin = 'round'; g.beginPath(); g.moveTo(44, 16); g.lineTo(84, 16); g.lineTo(84, 58); g.lineTo(110, 58); g.lineTo(64, 112); g.lineTo(18, 58); g.lineTo(44, 58); g.closePath(); g.lineWidth = 22; g.strokeStyle = '#fff'; g.stroke(); g.lineWidth = 8; g.strokeStyle = g.fillStyle = C.orange; g.stroke(); g.fill(); });
     const pg = new T.Mesh(new T.PlaneGeometry(.5, .8), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTex(64, 96, g => { g.strokeStyle = C.orange; g.lineWidth = 15; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(12, 62); g.lineTo(32, 36); g.lineTo(52, 62); g.stroke(); }) })); this.guide = Array.from({ length: 4 }, () => { const m = pg.clone(); m.rotation.order = 'YXZ'; m.rotation.x = -Math.PI / 2; m.visible = false; m.renderOrder = 2; S.add(m); return m; });
     this.bub = Array.from({ length: 5 }, () => this.sprite(1.0)); this.emo = [];
+    this.ask = [0, 1].map(() => { const m = this.sprite(.8); m.material.map = canvasTex(128, 144, g => { g.fillStyle = '#fff'; g.beginPath(); g.roundRect(8, 6, 112, 108, 36); g.fill(); g.beginPath(); g.moveTo(48, 110); g.lineTo(80, 110); g.lineTo(64, 136); g.fill(); icon(g, 'et', 64, 62, 86); }); return m; });
     this.syncOwn(true); this.R.compile(S, this.cam);
   }
   sprite(s) { const m = new T.Sprite(new T.SpriteMaterial({ transparent: true, depthTest: false, depthWrite: false })); m.scale.setScalar(s); m.renderOrder = 10; m.visible = false; m.center.set(.5, 0); this.scene.add(m); return m; }
@@ -127,7 +128,9 @@ export class View {
     this.anim(me, p.speed, dt, p.bag.length, p.speed < .6 && (face || p.act === 'clean') ? p.act : '', 0); this.stack(me, p.bag, 'p', p.speed);
     if (p.speed > 2.5 && this.fr % 9 === 0) this.puff(p.x, .06, p.z, .07, .25);
     // çalışanlar
-    for (const e of s.staff) { const cw = s.crew[e.id]; if (!cw) continue; const key = e.role + cw.g + cw.l, c = this.char(e, M.staffLook(e.role, cw), key); let act = ''; if (e.role === 'carver' && s.spits[e.i].working) act = 'carve'; if (e.role === 'wrapper' && s.wraps[e.i].working) act = 'wrap'; if (e.role === 'komi' && e.busy) act = 'clean'; this.anim(c, e.speed, dt, e.bag.length, act, 0); this.stack(c, e.bag, e.uid, e.speed); }
+    for (const e of s.staff) { const cw = s.crew[e.id]; if (!cw) continue; const key = e.role + cw.g + cw.l, c = this.char(e, M.staffLook(e.role, cw), key); let act = ''; if (e.role === 'carver' && e.st === 'idle' && s.spits[e.i].working) act = 'carve'; if (e.role === 'wrapper' && e.st === 'idle' && s.wraps[e.i].working) act = 'wrap'; if (e.role === 'komi' && e.busy) act = 'clean'; this.anim(c, e.speed, dt, e.bag.length, act, 0); this.stack(c, e.bag, e.uid, e.speed); }
+    // et bekleyen dürümcünün başında et simgesi çıkar
+    for (const b of this.ask) b.visible = false; for (const e of s.staff) if (e.role === 'wrapper' && s.crew[e.id]) { const w = s.wraps[e.i]; e.dry = e.st === 'idle' && !w.in && !w.out ? (e.dry || 0) + dt : 0; if (e.dry > 1.5) { const b = this.ask[e.i]; b.visible = true; b.position.set(e.x, 1.6 + Math.sin(t * 4) * .05, e.z); } }
     // müşteriler
     for (const e of s.cust) {
       const look = e.vip ? M.VIP : M.LOOKS[e.look], c = this.char(e, look, e.vip ? 'vip' : 'c' + e.look), eat = e.st === 'eat', hold = e.hold && !eat && (e.st === 'seat' || e.bagged); this.anim(c, e.speed, dt, hold, eat ? 'eat' : '', eat);
