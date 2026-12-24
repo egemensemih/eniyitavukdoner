@@ -14,6 +14,7 @@ if (!Array.isArray(meta.gordu) || typeof meta.yildiz !== 'object') Object.assign
 const stick = {}; for (const g of REG) { const i = new Image(); i.src = `m/${g.k}.webp`; i.onload = () => stick[g.k] = i; }
 const outfit = () => OUTFITS.find(o => o.id === meta.kiyafet) || OUTFITS[0];
 const cfg = Object.assign({ ses: true, muzik: true, titresim: true, grafik: 'auto', ad: '' }, read(CFG));
+if (cfg.ad === 'Dön Usta') cfg.ad = '';
 let data = read(KEY); if (data && (data.v !== 1 || !Array.isArray(data.own))) data = null;
 const snd = new Sound(); snd.on = cfg.ses; snd.mus = cfg.muzik;
 let career = null, ch = null, count = 0;   // meydan okuma sürerken dükkân 'career' içinde bekler
@@ -23,7 +24,7 @@ function hap(k = 'LIGHT') { if (!cfg.titresim) return; const H = window.Capacito
 
 // yükselen yazılar
 const floats = { l: [], pool: [], add(t, x, y, z, c) { if (this.l.length > 14) return; const e = this.pool.pop() || document.createElement('div'); e.className = 'fl ' + c; e.textContent = t; $('#floats').append(e); this.l.push({ e, x, y, z, t: 0 }); }, clear() { for (const f of this.l) { f.e.remove(); this.pool.push(f.e); } this.l = []; }, up(dt, v) { this.l = this.l.filter(f => { f.t += dt; if (f.t > 1.1) { f.e.remove(); this.pool.push(f.e); return false; } const [x, y] = v.project(f.x, f.y + f.t * .9, f.z), k = Math.min(1, f.t * 7); f.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${(k * (1 + .25 * Math.sin(k * 3.14))).toFixed(2)})`; f.e.style.opacity = f.t > .8 ? (1.1 - f.t) / .3 : 1; return true; }); } };
-const view = new View($('#c'), sim, { floats, name: () => cfg.ad || 'Dön Usta', outfit: () => [outfit().id, outfit().l], sticker: k => stick[k] }); view.over = true; view.zoom = 1;
+const view = new View($('#c'), sim, { floats, name: () => cfg.ad || 'Dönerci', outfit: () => [outfit().id, outfit().l], sticker: k => stick[k] }); view.over = true; view.zoom = 1;
 let q = cfg.grafik === 'auto' ? 2 : +cfg.grafik; view.quality(q);
 
 // --- kontroller
@@ -118,11 +119,11 @@ function draw() {
   if (sheet === 'ayar') {
     if (ch) { head('Mola'); p.append(el('p', 'alt', METRIC[ch.r.k].d(ch.t[Math.min(2, ch.st)]) + '.')); const f = el('footer'), a = el('button', 'ana', 'Devam et'), b = el('button', 'iki', 'Baştan başla'), c = el('button', 'sil', 'Bırak, dükkâna dön'); a.onclick = close; b.onclick = () => startCh(ch.r); c.onclick = exitCh; f.append(a, b, c); p.append(f); return; }
     head('Mola'); const l = el('div', 'liste'); const row = (t, n) => { const r = el('label', 'satir'); r.append(el('b', '', t), n); l.append(r); return r; }; const sw = (k, f) => { const i = el('input', 'sw'); i.type = 'checkbox'; i.checked = cfg[k]; i.onchange = () => { cfg[k] = i.checked; f?.(); write(CFG, cfg); snd.play('ui'); }; return i; };
-    const ad = el('input', 'ad'); ad.maxLength = 18; ad.value = cfg.ad || 'Dön Usta'; ad.setAttribute('enterkeyhint', 'done'); ad.onchange = () => { cfg.ad = clean(ad.value); ad.value = cfg.ad; write(CFG, cfg); view.world.sign(cfg.ad); }; ad.onkeydown = e => { if (e.key === 'Enter') ad.blur(); }; row('Dükkân adı', ad);
+    const ad = el('input', 'ad'); ad.maxLength = 18; ad.value = cfg.ad || 'Dönerci Telaşı'; ad.setAttribute('enterkeyhint', 'done'); ad.onchange = () => { cfg.ad = clean(ad.value); ad.value = cfg.ad; write(CFG, cfg); view.world.sign(cfg.ad); }; ad.onkeydown = e => { if (e.key === 'Enter') ad.blur(); }; row('Dükkân adı', ad);
     row('Ses', sw('ses', () => snd.on = cfg.ses)); row('Müzik', sw('muzik', () => snd.mus = cfg.muzik)); row('Titreşim', sw('titresim'));
     const g = el('select'); for (const [v, t] of [['auto', 'Otomatik'], ['2', 'Yüksek'], ['1', 'Orta'], ['0', 'Düşük']]) { const o = el('option', '', t); o.value = v; g.append(o); } g.value = cfg.grafik; g.onchange = () => { cfg.grafik = g.value; q = g.value === 'auto' ? 2 : +g.value; view.quality(q); write(CFG, cfg); }; row('Görüntü', g);
     const s = el('div', 'ist'); for (const [t, v] of [['Servis', short(sim.served)], ['Toplam kazanç', short(sim.earned) + ' ₺'], ['En uzun seri', String(sim.best)]]) { const d = el('div'); d.append(el('b', '', v), el('small', '', t)); s.append(d); } l.append(s); p.append(l);
-    const f = el('footer'), a = el('button', 'ana', 'Devam et'), r = el('button', 'sil', 'Baştan başla'); const ln = el('p', 'linkler'); for (const [t, u] of [['Gizlilik', 'gizlilik'], ['Destek', 'destek']]) { const k = el('a', '', t); k.href = `https://denedik.co/don-usta/${u}/`; k.target = '_blank'; k.rel = 'noopener'; ln.append(k); } a.onclick = close; r.onclick = () => { if (r.dataset.ok) { try { localStorage.removeItem(KEY); } catch {} start(new Sim({ reg: sim.reg })); close(); hint(); } else { r.dataset.ok = 1; r.textContent = 'Emin misin? Dükkân sıfırlanır, yıldızların kalır'; } }; f.append(a, r, ln); p.append(f);
+    const f = el('footer'), a = el('button', 'ana', 'Devam et'), r = el('button', 'sil', 'Baştan başla'); const ln = el('p', 'linkler'); for (const [t, u] of [['Gizlilik', 'gizlilik'], ['Destek', 'destek']]) { const k = el('a', '', t); k.href = `https://donercitelasi.denedik.co/${u}/`; k.target = '_blank'; k.rel = 'noopener'; ln.append(k); } a.onclick = close; r.onclick = () => { if (r.dataset.ok) { try { localStorage.removeItem(KEY); } catch {} start(new Sim({ reg: sim.reg })); close(); hint(); } else { r.dataset.ok = 1; r.textContent = 'Emin misin? Dükkân sıfırlanır, yıldızların kalır'; } }; f.append(a, r, ln); p.append(f);
   }
   if (sheet === 'branch') {
     const n = BRANCHES[(sim.branch + 1) % BRANCHES.length]; head(n.name + ' seni bekliyor'); p.append(el('p', 'alt', `${n.rule || 'Baştan ama daha büyük kazançla.'} Geliştirmelerin ve müdavimlerin seninle gelir, dükkân sıfırdan kurulur, fiyatlar 2,4 katına çıkar.`)); const f = el('footer'), a = el('button', 'ana', n.name + ' şubesini aç'), r = el('button', 'sil', 'Biraz daha burada kalayım'); a.onclick = () => { start(new Sim(sim.nextBranch())); close(); toast(n.name + ' şubesi', n.rule || 'Hayırlı olsun', 'sari'); snd.play('win'); }; r.onclick = close; f.append(a, r); p.append(f);
@@ -132,7 +133,7 @@ function draw() {
   }
 }
 const ISI = { cashier: 'Kasada durur, siparişleri senin yerine verir.', carver: 'Döneri keser, eti tezgâha kendisi götürür.', wrapper: 'Dürümü sarar, kasaya kendisi götürür.', runner: 'Et, dürüm, patates ve ayranı sürekli taşır.', komi: 'Masaları toplar, bahşişleri sana getirir.', manager: 'Kasadaki parayı senin yerine toplar.' };
-const clean = s => s.replace(/\s+/g, ' ').trim().slice(0, 18) || 'Dön Usta';
+const clean = s => s.replace(/\s+/g, ' ').trim().slice(0, 18) || 'Dönerci Telaşı';
 let away = 0;
 // --- modlar
 const BACK = { sinav: 'oyna', gunluk: 'oyna', dayan: 'oyna', mudavim: 'oyna', dolap: 'oyna', bolum: 'sinav' };
@@ -153,7 +154,7 @@ function endCh() {
   if (R.id === 'dayan') { const b = meta.dayan; fresh = Math.max(0, st - starOf(R, b)); if (n > b) { o.rec = b > 0; meta.dayan = n; } }
   o.prize += fresh * coin(); career.money += o.prize; career.earned += o.prize; saveMeta(); save(); snd.play(st ? 'win' : 'lost'); hap('HEAVY'); setTimeout(() => { if (ch?.son === o) open('sonuc'); }, 700);
 }
-function share() { const g = today(), t = `Dön Usta, günün turu\n${new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}: ${METRIC[dailyR().k].t.toLocaleLowerCase('tr')} ${short(g.best)} ${'⭐'.repeat(g.st)}${__YEREL__ ? "\nhttps://denedik.co/don-usta" : ""}`; if (window.__yerel) return window.__yerel.paylas(t); if (navigator.share) navigator.share({ text: t }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('Kopyalandı', 'İstediğin yere yapıştır', 'sari'), () => {}); }
+function share() { const g = today(), t = `Dönerci Telaşı, günün turu\n${new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}: ${METRIC[dailyR().k].t.toLocaleLowerCase('tr')} ${short(g.best)} ${'⭐'.repeat(g.st)}${__YEREL__ ? "\nhttps://donercitelasi.denedik.co" : ""}`; if (window.__yerel) return window.__yerel.paylas(t); if (navigator.share) navigator.share({ text: t }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('Kopyalandı', 'İstediğin yere yapıştır', 'sari'), () => {}); }
 let outT = 0; function checkOutfits(dt) { if (ch || !playing || (outT += dt) < 1) return; outT = 0; for (const o of OUTFITS) if (!meta.gordu.includes(o.id)) { const [a, b] = o.ok(meta, sim); if (a >= b) { meta.gordu.push(o.id); meta.yeni = 1; saveMeta(); toast('Yeni kıyafet', o.ad + ', dolapta seni bekliyor', 'sari'); snd.play('win'); return; } } cls(E.oyna, 'hot', !!meta.yeni || !(meta.gun && meta.gun.key === dayKey() && meta.gun.n)); }
 const pcache = {}, face = (l, k) => pcache[k] || (pcache[k] = view.portrait(l, k));
 function drawModes(p, head) {
@@ -199,7 +200,7 @@ const hint = () => { $('#hint span').textContent = matchMedia('(pointer:fine)').
 
 // --- açılış
 $('#coin').src = iconURL('cash'); const nm = $('#isim'); nm.value = cfg.ad; if (data) { $('#basla').textContent = 'Dükkâna dön'; $('#adsor').hidden = !!cfg.ad; }
-nm.oninput = () => view.world.sign(nm.value.trim() ? clean(nm.value) : 'Dön Usta'); nm.onkeydown = e => { if (e.key === 'Enter') { nm.blur(); $('#basla').click(); } };
+nm.oninput = () => view.world.sign(nm.value.trim() ? clean(nm.value) : 'Dönerci'); nm.onkeydown = e => { if (e.key === 'Enter') { nm.blur(); $('#basla').click(); } };
 $('#basla').onclick = () => { if (playing) return; snd.start(); snd.play('ui'); cfg.ad = clean(nm.value || cfg.ad || ''); write(CFG, cfg); view.world.sign(cfg.ad); playing = true; view.over = false; view.zoom = 1; document.body.classList.add('oyun'); nm.blur(); if (data?.at) { const sec = (Date.now() - data.at) / 1000; away = sec > 120 ? sim.offline(sec) : 0; if (away >= 20) open('donus'); } if (!data) hint(); save(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); snd.pause(); endJoy(); touches.clear(); for (const k in keys) keys[k] = 0; } else { last = 0; if (snd.x) snd.start(); } }); addEventListener('pagehide', save);
 addEventListener('pointerup', () => snd.start(), { passive: true });
@@ -218,6 +219,6 @@ function tick(dt) {
 function loop(t) { requestAnimationFrame(loop); if (!last) { last = t; return; } const dt = Math.min(.1, (t - last) / 1000); last = t; if (document.hidden || window.__dur) return; tick(dt); if (cfg.grafik === 'auto' && playing && !paused && !autoOff) { fpsN++; fpsT += dt; if (fpsT > 2.5) { const f = fpsN / fpsT; fpsN = fpsT = 0;
     // Düşürmek işe yaramadıysa sınır ekranın kendisidir (ör. düşük güç modu): görüntüyü geri aç, bir daha dokunma.
     if (wasF) { if (f < wasF * 1.12) { autoOff = true; view.quality(++q); } wasF = 0; } else if (f < 46 && f > 9 && q > 0) { if (++slow >= 2) { slow = 0; wasF = f; view.quality(--q); } } else slow = 0; } } }
-const boot = () => { view.world.sign(cfg.ad || 'Dön Usta'); view.reset(sim); view.quality(q); view.over = true; document.body.classList.add('hazir'); requestAnimationFrame(loop); };
+const boot = () => { view.world.sign(cfg.ad || 'Dönerci'); view.reset(sim); view.quality(q); view.over = true; document.body.classList.add('hazir'); requestAnimationFrame(loop); };
 Promise.race([Promise.all(['600', '800', '900'].map(w => document.fonts.load(`${w} 20px Poppins`, 'AĞİŞşğı₺'))), new Promise(r => setTimeout(r, 2500))]).then(boot, boot);
 if (!__YEREL__ || __DENEME__) window.__oyun = { get ch() { return ch; }, get count() { return count; }, meta, startCh, LEVELS, ENDLESS, daily, go, Bot, rngOf, draw, joy, get sheet() { return sheet; }, get paused() { return paused; }, get sim() { return sim; }, view, tick, open, close, start, Sim };

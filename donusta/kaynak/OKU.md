@@ -1,4 +1,4 @@
-# Dön Usta (kaynak)
+# Dönerci Telaşı (kaynak)
 3 boyutlu tavuk dönerci oyunu. Dışarıdan hiçbir şey yüklemez, veri toplamaz, kayıt cihazda tutulur.
 
 - `src/sim.js` kurallar ve ekonomi, `src/modes.js` modlar, müdavimler, kıyafetler, `src/models.js` modeller, `src/world.js` mahalle ve dükkân, `src/view.js` çizim, `src/audio.js` sesler, `src/main.js` + `stil.css` + `index.html` arayüz

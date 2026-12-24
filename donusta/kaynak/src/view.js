@@ -1,4 +1,4 @@
-// Dön Usta — simülasyonun durumunu ekrana çizen katman
+// Dönerci Telaşı — simülasyonun durumunu ekrana çizen katman
 import * as T from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { L, PADS, STOCK_CAP } from './sim.js';

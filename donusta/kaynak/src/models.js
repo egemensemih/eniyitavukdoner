@@ -1,4 +1,4 @@
-// Dön Usta — modeller. Her şey kodla üretilir; tek malzeme + köşe rengi kullanıldığı için telefonda hafiftir.
+// Dönerci Telaşı — modeller. Her şey kodla üretilir; tek malzeme + köşe rengi kullanıldığı için telefonda hafiftir.
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';

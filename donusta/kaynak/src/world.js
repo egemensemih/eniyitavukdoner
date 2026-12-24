@@ -1,4 +1,4 @@
-// Dön Usta — mahalle, dükkân kabuğu, zemin ve dokular
+// Dönerci Telaşı — mahalle, dükkân kabuğu, zemin ve dokular
 import * as T from 'three';
 import { L } from './sim.js';
 import { Kit, C, mat, glow, tree, pot, car, cat } from './models.js';
@@ -22,7 +22,7 @@ export const FONT = 'Poppins, system-ui, sans-serif';
 export function signTex(name, th) {
   return canvasTex(1536, 256, (g, w, h) => {
     g.fillStyle = C.navy; g.fillRect(0, 0, w, h); g.strokeStyle = C.yellow; g.lineWidth = 9; g.beginPath(); g.roundRect(20, 20, w - 40, h - 40, 50); g.stroke();
-    g.textAlign = 'center'; g.textBaseline = 'middle'; const s = (name || 'Dön Usta').toLocaleUpperCase('tr'); let f = 158; do { g.font = `900 ${f}px ${FONT}`; f -= 4; } while (g.measureText(s).width > w - 170 && f > 40);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; const s = (name || 'Dönerci Telaşı').toLocaleUpperCase('tr'); let f = 158; do { g.font = `900 ${f}px ${FONT}`; f -= 4; } while (g.measureText(s).width > w - 170 && f > 40);
     g.fillStyle = C.orange; g.fillText(s, w / 2 + 6, h / 2 + 18); g.fillStyle = C.yellow; g.fillText(s, w / 2, h / 2 + 10);
   });
 }

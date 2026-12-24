@@ -1,4 +1,4 @@
-// Dön Usta — meydan okumalar, müdavimler, kıyafetler. Kurallar burada, uygulaması sim.js içinde.
+// Dönerci Telaşı — meydan okumalar, müdavimler, kıyafetler. Kurallar burada, uygulaması sim.js içinde.
 import { Sim } from './sim.js';
 import { Bot } from './bot.js';
 import TARGET from './hedef.json';

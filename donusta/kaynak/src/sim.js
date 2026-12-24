@@ -1,4 +1,4 @@
-// Dön Usta — oyun kuralları. Çizimden tamamen bağımsızdır, Node içinde de çalışır.
+// Dönerci Telaşı — oyun kuralları. Çizimden tamamen bağımsızdır, Node içinde de çalışır.
 export const ITEMS = ['et', 'durum', 'patates', 'ayran'];
 export const PRICE = { durum: 20, patates: 12, ayran: 8 };
 export const STOCK_CAP = 12;
