@@ -1,0 +1,1 @@
+{ "appId": "com.egemensemih.donercitelasi", "appName": "Dönerci Telaşı", "webDir": "dist", "backgroundColor": "#2742c4", "ios": { "contentInset": "never", "scrollEnabled": false } }

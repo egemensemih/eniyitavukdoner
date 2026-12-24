@@ -20,13 +20,13 @@ def main():
     # bozuk kayıtlar
     for ad,v in [('bozuk json','{bozuk'),('boş nesne','{}'),('eski sürüm',json.dumps(dict(v=1,money=50,own=['t0'],step=5,up={}))),('garip değer',json.dumps(dict(v=1,money=None,own=['yok','t0'],crew=None,up=None,step=9,paid=None,reg=None,branch=9)))]:
         def c(pg):
-            pg.evaluate("v=>{localStorage['donusta-kayit-1']=v}",v);pg.reload();pg.wait_for_function('document.body.classList.contains("hazir")');pg.click('#basla');pg.evaluate('for(let i=0;i<20;i++)__oyun.tick(1/20)');print('KAYIT',ad,pg.evaluate('[__oyun.sim.step,__oyun.sim.money,__oyun.sim.own.size,isFinite(__oyun.sim.money)]'))
+            pg.evaluate("v=>{localStorage['donerci-telasi-kayit-1']=v}",v);pg.reload();pg.wait_for_function('document.body.classList.contains("hazir")');pg.click('#basla');pg.evaluate('for(let i=0;i<20;i++)__oyun.tick(1/20)');print('KAYIT',ad,pg.evaluate('[__oyun.sim.step,__oyun.sim.money,__oyun.sim.own.size,isFinite(__oyun.sim.money)]'))
         run(c,dpr=.5)
     # hızlı dokunma, döndürme, sekme değişimi
     def d(pg):
         pg.click('#basla');pg.evaluate(ADV,[5,2]);pg.evaluate("for(let i=0;i<9;i++){document.querySelector('#bOyna').click();document.querySelector('#bGel').click();document.querySelector('#bAyar').click();document.querySelector('#perde .x')?.click()}")
         print('PANEL',pg.evaluate('[__oyun.sheet,__oyun.paused]'));pg.evaluate("__oyun.startCh(__oyun.LEVELS[0]);__oyun.startCh(__oyun.LEVELS[4]);__oyun.tick(.05);document.dispatchEvent(new KeyboardEvent('keydown',{code:'Escape'}))")
-        pg.keyboard.press('Escape');pg.wait_for_timeout(200);pg.set_viewport_size(dict(width=844,height=390));pg.evaluate('__oyun.tick(.05)');pg.evaluate("window.dispatchEvent(new Event('pagehide'))");print('GERİ',pg.evaluate("JSON.parse(localStorage['donusta-kayit-1']).own.length"))
+        pg.keyboard.press('Escape');pg.wait_for_timeout(200);pg.set_viewport_size(dict(width=844,height=390));pg.evaluate('__oyun.tick(.05)');pg.evaluate("window.dispatchEvent(new Event('pagehide'))");print('GERİ',pg.evaluate("JSON.parse(localStorage['donerci-telasi-kayit-1']).own.length"))
         pg.evaluate("const e=__oyun.view.R.getContext().getExtension('WEBGL_lose_context');e.loseContext();setTimeout(()=>e.restoreContext(),200)");pg.wait_for_timeout(900);pg.evaluate('__oyun.tick(.05)');print('EKRAN KARTI KAYBI ok')
     run(d,dpr=1,save=sv(12))
     print('HATALAR',errs)

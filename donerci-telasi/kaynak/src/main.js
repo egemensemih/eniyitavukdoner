@@ -6,10 +6,12 @@ import { Bot } from './bot.js';
 import { Sound } from './audio.js';
 import { iconURL } from './icons.js';
 
-const $ = s => document.querySelector(s), KEY = 'donusta-kayit-1', CFG = 'donusta-ayar-1';
+const $ = s => document.querySelector(s), KEY = 'donerci-telasi-kayit-1', CFG = 'donerci-telasi-ayar-1';
+// eski adla tutulan kayıtlar bir kez yeni ada taşınır
+try { for (const k of ['kayit', 'ayar', 'meta']) { const e = `donusta-${k}-1`, y = `donerci-telasi-${k}-1`, v = localStorage.getItem(e); if (v !== null) { if (localStorage.getItem(y) === null) localStorage.setItem(y, v); localStorage.removeItem(e); } } } catch {}
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const write = (k, v) => { try { const j = JSON.stringify(v); localStorage.setItem(k, j); window.__yerel?.yaz(k, j); return true; } catch { return false; } };
-const META = 'donusta-meta-1', meta = Object.assign({ yildiz: {}, rekor: {}, dayan: 0, gun: null, gunSay: 0, kiyafet: 'klasik', gordu: ['klasik'] }, read(META)), saveMeta = () => write(META, meta);
+const META = 'donerci-telasi-meta-1', meta = Object.assign({ yildiz: {}, rekor: {}, dayan: 0, gun: null, gunSay: 0, kiyafet: 'klasik', gordu: ['klasik'] }, read(META)), saveMeta = () => write(META, meta);
 if (!Array.isArray(meta.gordu) || typeof meta.yildiz !== 'object') Object.assign(meta, { gordu: ['klasik'], yildiz: {} });
 const stick = {}; for (const g of REG) { const i = new Image(); i.src = `m/${g.k}.webp`; i.onload = () => stick[g.k] = i; }
 const outfit = () => OUTFITS.find(o => o.id === meta.kiyafet) || OUTFITS[0];

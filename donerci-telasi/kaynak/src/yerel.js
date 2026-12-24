@@ -4,7 +4,7 @@ import { Preferences } from '@capacitor/preferences';
 import { Share } from '@capacitor/share';
 import { SplashScreen } from '@capacitor/splash-screen';
 window.Capacitor.Plugins.Haptics = Haptics;
-const K = ['donusta-kayit-1', 'donusta-ayar-1', 'donusta-meta-1'];
+const K = ['donerci-telasi-kayit-1', 'donerci-telasi-ayar-1', 'donerci-telasi-meta-1'];
 const an = j => { try { return JSON.parse(j)?.at || 0; } catch { return 0; } };
 window.__yerel = { yaz: (key, value) => { Preferences.set({ key, value }).catch(() => {}); }, paylas: text => { Share.share({ text }).catch(() => {}); } };
 (async () => {

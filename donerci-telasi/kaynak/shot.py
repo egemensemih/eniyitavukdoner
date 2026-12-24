@@ -14,7 +14,7 @@ def run(fn,w=390,h=844,dpr=1.5,save=None,touch=True):
         c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=dpr,has_touch=touch)
         pg=c.new_page();pg.on('pageerror',lambda e:(errs.append(str(e)),print('HATA',e)));pg.on('console',lambda m:print('KONSOL',m.type,m.text[:300]) if m.type in('error','warning') and 'GPU stall' not in m.text else None)
         pg.add_init_script('window.__dur=1;')
-        if save: pg.add_init_script("if(!localStorage['donusta-kayit-1']){localStorage['donusta-kayit-1']="+json.dumps(json.dumps(save))+";localStorage['donusta-ayar-1']='"+json.dumps({"ad":"Ustanın Yeri","grafik":"1"})+"'}")
+        if save: pg.add_init_script("if(!localStorage['donerci-telasi-kayit-1']){localStorage['donerci-telasi-kayit-1']="+json.dumps(json.dumps(save))+";localStorage['donerci-telasi-ayar-1']='"+json.dumps({"ad":"Ustanın Yeri","grafik":"1"})+"'}")
         pg.goto(URL);pg.wait_for_function('document.body.classList.contains("hazir")',timeout=60000);pg.wait_for_timeout(500)
         fn(pg);b.close()
 # kuralları hızlı ilerlet, sonra birkaç kare çiz
