@@ -80,3 +80,4 @@ footer{display:grid;gap:6px}.sil{height:44px;font-weight:800;font-size:14px;colo
 #panel{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
 @media (max-width:350px){#para,#sure{height:40px;font-size:17px;padding-right:11px}#para img{width:29px;height:29px}#gorev{font-size:12.5px;padding:6px 11px 7px}.yuv{width:42px;height:42px}#hud{gap:6px}.mod,#bGel{height:50px;font-size:15px;padding:0 15px 0 12px}}
 @media (max-height:480px){#panel.gunluk p.alt:last-of-type{display:none}#panel p.alt{font-size:14px;line-height:1.3}.ana,.iki{height:48px;font-size:18px;box-shadow:none}.hedef div{padding:7px 4px}.etki div{padding:9px 13px}}
+.linkler{display:flex;justify-content:center;gap:26px;font-size:14px}.linkler a{color:var(--kob);font-weight:800;padding:10px 4px}

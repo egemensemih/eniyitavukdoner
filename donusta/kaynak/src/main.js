@@ -8,7 +8,7 @@ import { iconURL } from './icons.js';
 
 const $ = s => document.querySelector(s), KEY = 'donusta-kayit-1', CFG = 'donusta-ayar-1';
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+const write = (k, v) => { try { const j = JSON.stringify(v); localStorage.setItem(k, j); window.__yerel?.yaz(k, j); return true; } catch { return false; } };
 const META = 'donusta-meta-1', meta = Object.assign({ yildiz: {}, rekor: {}, dayan: 0, gun: null, gunSay: 0, kiyafet: 'klasik', gordu: ['klasik'] }, read(META)), saveMeta = () => write(META, meta);
 if (!Array.isArray(meta.gordu) || typeof meta.yildiz !== 'object') Object.assign(meta, { gordu: ['klasik'], yildiz: {} });
 const stick = {}; for (const g of REG) { const i = new Image(); i.src = `m/${g.k}.webp`; i.onload = () => stick[g.k] = i; }
@@ -122,7 +122,7 @@ function draw() {
     row('Ses', sw('ses', () => snd.on = cfg.ses)); row('Müzik', sw('muzik', () => snd.mus = cfg.muzik)); row('Titreşim', sw('titresim'));
     const g = el('select'); for (const [v, t] of [['auto', 'Otomatik'], ['2', 'Yüksek'], ['1', 'Orta'], ['0', 'Düşük']]) { const o = el('option', '', t); o.value = v; g.append(o); } g.value = cfg.grafik; g.onchange = () => { cfg.grafik = g.value; q = g.value === 'auto' ? 2 : +g.value; view.quality(q); write(CFG, cfg); }; row('Görüntü', g);
     const s = el('div', 'ist'); for (const [t, v] of [['Servis', short(sim.served)], ['Toplam kazanç', short(sim.earned) + ' ₺'], ['En uzun seri', String(sim.best)]]) { const d = el('div'); d.append(el('b', '', v), el('small', '', t)); s.append(d); } l.append(s); p.append(l);
-    const f = el('footer'), a = el('button', 'ana', 'Devam et'), r = el('button', 'sil', 'Baştan başla'); a.onclick = close; r.onclick = () => { if (r.dataset.ok) { try { localStorage.removeItem(KEY); } catch {} start(new Sim({ reg: sim.reg })); close(); hint(); } else { r.dataset.ok = 1; r.textContent = 'Emin misin? Dükkân sıfırlanır, yıldızların kalır'; } }; f.append(a, r); p.append(f);
+    const f = el('footer'), a = el('button', 'ana', 'Devam et'), r = el('button', 'sil', 'Baştan başla'); const ln = el('p', 'linkler'); for (const [t, u] of [['Gizlilik', 'gizlilik'], ['Destek', 'destek']]) { const k = el('a', '', t); k.href = `https://denedik.co/don-usta/${u}/`; k.target = '_blank'; k.rel = 'noopener'; ln.append(k); } a.onclick = close; r.onclick = () => { if (r.dataset.ok) { try { localStorage.removeItem(KEY); } catch {} start(new Sim({ reg: sim.reg })); close(); hint(); } else { r.dataset.ok = 1; r.textContent = 'Emin misin? Dükkân sıfırlanır, yıldızların kalır'; } }; f.append(a, r, ln); p.append(f);
   }
   if (sheet === 'branch') {
     const n = BRANCHES[(sim.branch + 1) % BRANCHES.length]; head(n.name + ' seni bekliyor'); p.append(el('p', 'alt', `${n.rule || 'Baştan ama daha büyük kazançla.'} Geliştirmelerin ve müdavimlerin seninle gelir, dükkân sıfırdan kurulur, fiyatlar 2,4 katına çıkar.`)); const f = el('footer'), a = el('button', 'ana', n.name + ' şubesini aç'), r = el('button', 'sil', 'Biraz daha burada kalayım'); a.onclick = () => { start(new Sim(sim.nextBranch())); close(); toast(n.name + ' şubesi', n.rule || 'Hayırlı olsun', 'sari'); snd.play('win'); }; r.onclick = close; f.append(a, r); p.append(f);
@@ -153,7 +153,7 @@ function endCh() {
   if (R.id === 'dayan') { const b = meta.dayan; fresh = Math.max(0, st - starOf(R, b)); if (n > b) { o.rec = b > 0; meta.dayan = n; } }
   o.prize += fresh * coin(); career.money += o.prize; career.earned += o.prize; saveMeta(); save(); snd.play(st ? 'win' : 'lost'); hap('HEAVY'); setTimeout(() => { if (ch?.son === o) open('sonuc'); }, 700);
 }
-function share() { const g = today(), t = `Dön Usta, günün turu\n${new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}: ${METRIC[dailyR().k].t.toLocaleLowerCase('tr')} ${short(g.best)} ${'⭐'.repeat(g.st)}\nhttps://eniyitavukdoner.com/donusta`; if (navigator.share) navigator.share({ text: t }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('Kopyalandı', 'İstediğin yere yapıştır', 'sari'), () => {}); }
+function share() { const g = today(), t = `Dön Usta, günün turu\n${new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}: ${METRIC[dailyR().k].t.toLocaleLowerCase('tr')} ${short(g.best)} ${'⭐'.repeat(g.st)}${__YEREL__ ? "\nhttps://denedik.co/don-usta" : ""}`; if (window.__yerel) return window.__yerel.paylas(t); if (navigator.share) navigator.share({ text: t }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('Kopyalandı', 'İstediğin yere yapıştır', 'sari'), () => {}); }
 let outT = 0; function checkOutfits(dt) { if (ch || !playing || (outT += dt) < 1) return; outT = 0; for (const o of OUTFITS) if (!meta.gordu.includes(o.id)) { const [a, b] = o.ok(meta, sim); if (a >= b) { meta.gordu.push(o.id); meta.yeni = 1; saveMeta(); toast('Yeni kıyafet', o.ad + ', dolapta seni bekliyor', 'sari'); snd.play('win'); return; } } cls(E.oyna, 'hot', !!meta.yeni || !(meta.gun && meta.gun.key === dayKey() && meta.gun.n)); }
 const pcache = {}, face = (l, k) => pcache[k] || (pcache[k] = view.portrait(l, k));
 function drawModes(p, head) {
@@ -206,7 +206,7 @@ addEventListener('pointerup', () => snd.start(), { passive: true });
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); save(); }); cv.addEventListener('webglcontextrestored', () => { view.env = null; view.ps = null; view.reset(sim); view.quality(q); });
 
 // --- döngü: kurallar sabit 60 adımda, çizim ekran hızında
-let last = 0, acc = 0, saveT = 0, slow = 0, fpsN = 0, fpsT = 0; const H = 1 / 60;
+let last = 0, acc = 0, saveT = 0, slow = 0, fpsN = 0, fpsT = 0, wasF = 0, autoOff = false; const H = 1 / 60;
 function tick(dt) {
   if (count > 0 && !paused) { const a = Math.ceil(count); count -= dt; const b = Math.max(0, Math.ceil(count)), e = $('#sayac'); if (a !== ch.cn) { ch.cn = a; e.textContent = a; e.classList.remove('v'); void e.offsetWidth; e.classList.add('v'); snd.play('tick', 0); } if (count <= 0) { count = 0; e.textContent = 'Haydi!'; e.classList.remove('v'); void e.offsetWidth; e.classList.add('v'); snd.play('gold'); setTimeout(() => { if (!count) e.textContent = ''; }, 700); } }
   checkOutfits(dt);
@@ -215,7 +215,9 @@ function tick(dt) {
   const c = sim.player.act; snd.sizzle(playing && !paused ? (c === 'carve' ? .07 : .012) : 0); if (playing && !paused) snd.music(sim.rush > 0 || !!ch);
   view.frame(paused ? Math.min(dt, .0001) : dt); floats.up(dt, view); hud(dt);
 }
-function loop(t) { requestAnimationFrame(loop); if (!last) { last = t; return; } const dt = Math.min(.1, (t - last) / 1000); last = t; if (document.hidden || window.__dur) return; tick(dt); if (cfg.grafik === 'auto' && playing && !paused && q > 0) { fpsN++; fpsT += dt; if (fpsT > 2.5) { if (fpsN / fpsT < 46 && fpsN / fpsT > 9) { if (++slow >= 2) { slow = 0; view.quality(--q); } } else slow = 0; fpsN = fpsT = 0; } } }
+function loop(t) { requestAnimationFrame(loop); if (!last) { last = t; return; } const dt = Math.min(.1, (t - last) / 1000); last = t; if (document.hidden || window.__dur) return; tick(dt); if (cfg.grafik === 'auto' && playing && !paused && !autoOff) { fpsN++; fpsT += dt; if (fpsT > 2.5) { const f = fpsN / fpsT; fpsN = fpsT = 0;
+    // Düşürmek işe yaramadıysa sınır ekranın kendisidir (ör. düşük güç modu): görüntüyü geri aç, bir daha dokunma.
+    if (wasF) { if (f < wasF * 1.12) { autoOff = true; view.quality(++q); } wasF = 0; } else if (f < 46 && f > 9 && q > 0) { if (++slow >= 2) { slow = 0; wasF = f; view.quality(--q); } } else slow = 0; } } }
 const boot = () => { view.world.sign(cfg.ad || 'Dön Usta'); view.reset(sim); view.quality(q); view.over = true; document.body.classList.add('hazir'); requestAnimationFrame(loop); };
 Promise.race([Promise.all(['600', '800', '900'].map(w => document.fonts.load(`${w} 20px Poppins`, 'AĞİŞşğı₺'))), new Promise(r => setTimeout(r, 2500))]).then(boot, boot);
-window.__oyun = { get ch() { return ch; }, get count() { return count; }, meta, startCh, LEVELS, ENDLESS, daily, go, Bot, rngOf, draw, joy, get sheet() { return sheet; }, get paused() { return paused; }, get sim() { return sim; }, view, tick, open, close, start, Sim };
+if (!__YEREL__ || __DENEME__) window.__oyun = { get ch() { return ch; }, get count() { return count; }, meta, startCh, LEVELS, ENDLESS, daily, go, Bot, rngOf, draw, joy, get sheet() { return sheet; }, get paused() { return paused; }, get sim() { return sim; }, view, tick, open, close, start, Sim };

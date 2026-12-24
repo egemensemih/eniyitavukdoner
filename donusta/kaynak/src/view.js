@@ -23,10 +23,22 @@ const ringMat = c => new T.ShaderMaterial({ transparent: true, depthWrite: false
 export class View {
   constructor(canvas, sim, opts) {
     this.opts = opts; this.R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.R.shadowMap.enabled = true; this.R.shadowMap.type = T.PCFShadowMap; this.R.toneMapping = T.NoToneMapping;
+    this.R.shadowMap.enabled = true; this.shadowKind = this.pickShadow(); this.R.toneMapping = T.NoToneMapping;
     this.cam = new T.PerspectiveCamera(30, 1, 1, 160); this.zoom = 1; this.dpr = Math.min(2, devicePixelRatio || 1);
     this.focus = new T.Vector3(0, 0, -2.5); this.shake = 0; this.floats = opts.floats; this.t = 0; this.texs = new Map();
     this.reset(sim); this.resize();
+  }
+  // Bazı iPhone sürücülerinde gölge haritası her yeri gölgede sayıyor ve güneş kayboluyor.
+  // Açılışta boş bir zemin çizip ölçeriz; ışık gelmiyorsa sıradaki yönteme geçeriz.
+  pickShadow() {
+    const R = this.R, ad = { 1: 'yumuşak', 0: 'keskin', 3: 'vsm' }, px = new Uint8Array(4), log = [];
+    const olc = (tip, golge) => {
+      const S = new T.Scene(), L0 = new T.DirectionalLight('#fff', 2), P = new T.Mesh(new T.PlaneGeometry(8, 8), new T.MeshStandardMaterial({ color: '#fff', roughness: 1 })), B = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial()), cam = new T.OrthographicCamera(-1, 1, 1, -1, .1, 20), rt = new T.WebGLRenderTarget(16, 16);
+      L0.position.set(1, 3, 6); L0.castShadow = golge; L0.shadow.mapSize.set(256, 256); L0.shadow.bias = -.0006; L0.shadow.normalBias = .03; P.receiveShadow = true; B.castShadow = true; B.position.set(3.2, 3.2, 1); S.add(L0, L0.target, P, B); cam.position.z = 8;
+      if (golge) R.shadowMap.type = tip; R.setRenderTarget(rt); R.clear(); R.render(S, cam); R.readRenderTargetPixels(rt, 8, 8, 1, 1, px); R.setRenderTarget(null); rt.dispose(); P.geometry.dispose(); P.material.dispose(); B.geometry.dispose(); B.material.dispose(); L0.shadow.map?.dispose(); return px[0];
+    };
+    try { const tam = olc(0, false); for (const tip of [T.PCFShadowMap, T.BasicShadowMap, T.VSMShadowMap]) { const v = olc(tip, true); log.push(ad[tip] + ' ' + v + '/' + tam); if (v > tam * .8) { R.shadowMap.type = tip; this.shadowOk = true; this.shadowLog = log.join(', '); return tip; } } } catch (e) { log.push(String(e)); }
+    this.shadowOk = false; this.shadowLog = log.join(', '); R.shadowMap.type = T.PCFShadowMap; return -1;
   }
   reset(sim) {
     this.floats.clear?.();
@@ -34,7 +46,7 @@ export class View {
     const S = this.scene = new T.Scene(); this.texs.clear();
     if (!this.env) { const pm = new T.PMREMGenerator(this.R); this.env = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose(); } S.environment = this.env; S.environmentIntensity = .24;
     this.world = buildWorld(S, sim.branch, this.opts.name()); const th = this.world.th;
-    S.add(new T.HemisphereLight(...th.hemi)); const sun = this.sun = new T.DirectionalLight(...th.sun); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.near = 1; sc.far = 60; sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 3; S.add(sun, sun.target);
+    S.add(new T.HemisphereLight(...th.hemi)); const sun = this.sun = new T.DirectionalLight(...th.sun); sun.castShadow = this.shadowOk; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.near = 1; sc.far = 60; sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 3; S.add(sun, sun.target);
     this.B = {}; for (const k of ['et', 'durum', 'patates', 'ayran', 'cash', 'cop']) this.B[k] = new Batch(S, M.itemGeo[k](), k === 'cash' ? 160 : 90);
     this.dust = new Batch(S, new T.IcosahedronGeometry(1, 0), 220, new T.MeshBasicMaterial()); this.dust.m.castShadow = false; this.dust.m.setColorAt(0, _c.set('#fff'));
     this.steam = new Batch(S, new T.SphereGeometry(1, 8, 6), 70, new T.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .2, depthWrite: false })); this.steam.m.castShadow = this.steam.m.receiveShadow = false;
