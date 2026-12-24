@@ -105,3 +105,37 @@
 .yp-sec{width:max-content}
 @media(max-width:1000px){.yp-iki .yp-map{height:230px}.yp-iki.sira .yp-map{order:0}}
 @media(max-width:640px){.yp-sec{width:calc(100% - 16px);padding:10px;gap:6px 10px}.yp-sec select{max-width:190px}.yp-sec .lnk{padding:4px}.yp-kar{grid-template-columns:repeat(4,1fr)}.yp-grup{flex-direction:column;gap:0}.yp-kart{padding:14px}}
+.yp-tr{display:grid;grid-template-columns:22px minmax(0,1.7fr) 58px 66px minmax(0,.8fr) minmax(0,1fr) 46px 162px;gap:14px;align-items:center;padding:11px 16px;border-top:1px solid var(--line);font-size:14px}
+.yp-tr:first-child{border-top:0}
+.yp-tr>input{appearance:auto;-webkit-appearance:auto;width:19px;height:19px;margin:0;padding:0;accent-color:var(--cobalt);cursor:pointer}
+.yp-tr.on{background:var(--cobalt-l)}
+.yp-th{background:var(--paper);font-size:13px;font-weight:600;color:var(--muted);padding:9px 16px}
+.yp-th button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;text-align:left;padding:4px 0;white-space:nowrap}
+.yp-th button.on,.yp-th button:hover{color:var(--cobalt)}
+.yp-tr .yp-ned{-webkit-line-clamp:1}
+.c-p{font-weight:700;white-space:nowrap}.c-y i{font-style:normal;display:none}
+.c-i{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.c-i a{color:var(--cobalt);font-weight:600;text-decoration:none}.c-i a:hover{text-decoration:underline}
+.c-d{display:flex;flex-wrap:wrap;gap:4px}
+.yp-tr .yp-is{justify-content:flex-end}.yp-tr .yp-is .btn{padding:9px 14px}
+.kpl{color:var(--err)}.yp-ad small b.kpl{display:inline;font-size:13px;color:var(--err)}
+.yp-fl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.yp-fl select{width:auto;padding:9px 32px 9px 13px;font-size:14px;max-width:200px}
+.yp-fl select.on{border-color:var(--cobalt);background-color:var(--cobalt-l);color:var(--cobalt);font-weight:600}
+.yp-fac{display:none}
+.yp-hz{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:14px;color:var(--muted);margin-bottom:14px}
+.yp-hz button{border:0;background:none;font:600 14px var(--f);color:var(--cobalt);cursor:pointer;padding:5px 0;border-bottom:2px solid transparent}
+.yp-hz button[aria-pressed=true]{border-color:var(--cobalt)}
+.yp-map.buyuk{position:relative;top:0;height:min(68vh,680px)}
+.yp-pin.on2,.yp-lej .on2{background:var(--cobalt)}.yp-pin.ck,.yp-lej .ck{background:var(--navy)}
+.yp-lej{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-bottom:10px}
+.yp-lej i{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--orange);margin-right:6px;vertical-align:-2px}
+.yp-iri{display:grid;grid-template-columns:repeat(3,1fr);background:var(--paper);border-radius:16px;margin:12px 0;padding:14px 6px;text-align:center}
+.yp-iri b{display:block;font-size:22px;line-height:1.2}.yp-iri span{font-size:13px;color:var(--muted)}
+.yp-gez{display:flex;justify-content:space-between;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.yp-gez .btn:disabled{opacity:.35}
+.yp-d a:not(.btn){color:var(--cobalt);font-weight:600}
+.yp-ek{display:flex;justify-content:space-between;gap:12px;width:100%;border:0;border-top:1px solid var(--line);background:none;font:500 14.5px var(--f);color:var(--navy);padding:10px 0;cursor:pointer;text-align:left}
+h3+.yp-ek{border-top:0}.yp-ek:hover{color:var(--cobalt)}.yp-ek b{white-space:nowrap}
+.yp-h .yp-ad{font-size:14px}.yp-h .yp-ad:hover{color:var(--cobalt)}
+@media(max-width:1100px){.yp-th{display:none}.yp-tr{grid-template-columns:22px auto auto minmax(0,1fr) 46px;gap:6px 12px;padding:14px}.yp-tr .yp-ad{grid-column:2/5}.yp-tr .sw{grid-column:5;grid-row:1}.yp-tr>input{grid-row:1}.yp-tr .c-p{grid-column:2;grid-row:2}.yp-tr .c-y{grid-column:3;grid-row:2}.yp-tr .c-i{grid-column:4/6;grid-row:2}.c-y i{display:inline}.yp-tr .c-d{grid-column:2/6}.yp-tr .yp-is{grid-column:2/6;justify-content:flex-start}.yp-tr .yp-is:empty{display:none}}
+@media(max-width:640px){.yp-fac{display:inline-flex}.yp-fl{display:none}.yp-fl.acik{display:grid;grid-template-columns:1fr 1fr}.yp-fl select{width:100%;max-width:none}.yp-hz,.yp-cip.kaydir{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap;margin-right:-12px;padding-right:12px}.yp-cip.kaydir{max-width:calc(100vw - 12px)}.yp-hz button,.yp-cip.kaydir button{flex:none}.yp-bar input{flex:1 1 150px}}
