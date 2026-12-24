@@ -108,7 +108,7 @@ export const LOOKS = Array.from({ length: 24 }, (_, i) => {
 });
 export const USTA = { skin: '#f2c096', hair: '#2b1d18', hs: 'bald', mus: 1, hat: 'chef', top: '#ffffff', bottom: C.navy, apron: C.cobalt, apron2: C.yellow, scarf: C.orange, wide: 1.12, shoe: '#1d2233' };
 export function staffLook(role, c) {
-  const fem = c?.g === 'k', l = c?.l ?? 1, b = { skin: SK[l % 6], hair: HR[(l * 2 + 1) % 5], hs: fem ? ['bun', 'pony', 'long', 'scarf', 'pony', 'bun'][l % 6] : ['short', 'side', 'curly', 'short', 'side', 'short'][l % 6], bottom: C.navy, short: 1, hij: C.yellow };
+  const fem = c?.g === 'k', l = c?.l ?? 1, b = { skin: SK[l % 6], hair: HR[(l * 2 + 1) % 5], hs: fem ? ['bun', 'pony', 'long', 'scarf', 'pony', 'bun'][l % 6] : ['short', 'side', 'curly', 'short', 'side', 'short'][l % 6], bottom: C.navy, short: 1, hij: '#3f9c93' };
   if (role === 'carver') return { ...b, hs: b.hs === 'scarf' ? 'scarf' : fem ? 'bun' : 'bald', mus: !fem, hat: b.hs === 'scarf' ? '' : 'chef', top: '#fff', apron: C.orange, scarf: C.cobalt, short: 0 };
   if (role === 'wrapper') return { ...b, hat: b.hs === 'scarf' ? '' : 'visor', cap: C.orange, top: '#fff', apron: C.cobalt };
   if (role === 'cashier') return { ...b, hat: b.hs === 'scarf' ? '' : 'visor', cap: C.cobalt, top: C.yellow, apron: C.cobalt };
@@ -118,6 +118,13 @@ export function staffLook(role, c) {
   return b;
 }
 export const RIDER = { skin: SK[1], hair: HR[0], hs: '', hat: 'helmet', cap: C.orange, top: C.orange, bottom: '#2a2f45', pack: null };
+// müdavimler: rengi, saçı ve aksesuarı kendine özel
+export const REGLOOK = {
+  klasik: { hair: '#8d8d92', hs: 'bald', mus: 1, hat: 'kasket', cap: '#6d4a30', top: '#F0B56D', vest: '#6d4a30', wide: 1.12 }, minimalist: { hair: '#1c1a22', hs: 'side', top: '#FFF5DF', bottom: '#1c1a22', glasses: 1 }, sossuz: { hair: '#4a2c1a', hs: 'pony', top: '#8AE885', bottom: '#33416e' },
+  'aci-sever': { hair: '#a63d1e', hs: 'curly', top: '#e2412e', scarf: '#FF9C9C', bottom: '#2a2f45' }, kitir: { hair: '#c98b3c', hs: 'bun', top: '#F8DE22', bottom: '#5b6477', stripe: '#fff' }, 'sos-canavari': { hair: '#2b1d18', hs: 'curly', top: '#CE72C0', beard: 1, wide: 1.15, bottom: '#33416e' },
+  'bol-malzemeli': { hair: '#4a2c1a', hs: 'short', beard: 1, top: '#BBD65D', wide: 1.25, pack: '#7a4524', bottom: '#8a6a4a' }, almanci: { hair: '#8d8d92', hs: 'bald', mus: 1, hat: 'cap', cap: '#e2412e', top: '#F4BD4F', bottom: '#2a2f45', tie: '#1c1a22' }, ates: { hair: '#1c1a22', hs: 'side', top: '#FF7628', bottom: '#23263a', glasses: 1, scarf: '#ffd21f' }, 'yeni-nesil': { hair: '#7d3fd1', hs: 'long', top: '#91DDCF', hp: '#fff', bottom: '#4d7fb8', pack: '#7d3fd1' },
+};
+let rl = 0; for (const k in REGLOOK) REGLOOK[k] = { skin: SK[(rl++ * 2 + 1) % 6], ...REGLOOK[k] };
 export const VIP = { skin: SK[1], hair: HR[1], hs: 'side', hat: 'crown', top: '#7d3fd1', bottom: '#2a2f45', glasses: 1, scarf: C.yellow, wide: 1.05 };
 
 // ---------- ürünler

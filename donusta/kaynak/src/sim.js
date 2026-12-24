@@ -41,7 +41,7 @@ export const PADS = [
   { id: 'wrapper0', name: 'Dürümcü', cost: 1000, at: [2.55, -3.45], staff: 1 },
   { id: 't3', name: 'Masa', cost: 900, at: L.tables[3] },
   { id: 'runner0', name: 'Çırak', cost: 1500, at: [0.45, -3.3], staff: 1 },
-  { id: 'komi0', name: 'Komi', cost: 1300, at: [2.1, 0.7], staff: 1 },
+  { id: 'komi0', name: 'Komi', cost: 1300, at: [1.95, 0.1], staff: 1 },
   { id: 'paket', name: 'Paket servis', cost: 2000, at: L.paket.zone },
   { id: 'spit1', name: 'İkinci ocak', cost: 4500, at: L.spits[1].zone },
   { id: 'garden', name: 'Bahçe', cost: 6700, at: [4.4, -0.1] },
@@ -52,7 +52,7 @@ export const PADS = [
   { id: 'wrap1', name: 'İkinci tezgâh', cost: 9600, at: L.wraps[1].zone },
   { id: 'wrapper1', name: 'Dürümcü', cost: 10400, at: [2.65, -3.45], staff: 1 },
   { id: 't8', name: 'Bahçe masası', cost: 8000, at: L.tables[8] },
-  { id: 'komi1', name: 'Komi', cost: 11200, at: [2.1, 0.7], staff: 1 },
+  { id: 'komi1', name: 'Komi', cost: 11200, at: [1.95, 0.1], staff: 1 },
   { id: 't9', name: 'Bahçe masası', cost: 9600, at: L.tables[9] },
   { id: 'runner2', name: 'Çırak', cost: 14400, at: [0.45, -3.3], staff: 1 },
   { id: 'manager', name: 'Müdür', cost: 19200, at: [0.45, -3.3], staff: 1 },
@@ -75,16 +75,23 @@ export const NAMES = {
   e: ['Mehmet', 'Ziya', 'Mesut', 'Metin', 'Mert', 'Cem', 'Samet', 'Adil', 'Özkan', 'Talha', 'Kadir', 'Selim', 'Tolga', 'Emre', 'Rıza', 'Hakan', 'Yusuf', 'Barış'],
   k: ['Nuriye', 'Nuray', 'Hande', 'Nil', 'Zehra', 'Feyza', 'Şeyma', 'Elif', 'Derya', 'Melis', 'Sevgi', 'Aslı', 'Gizem', 'Ebru'],
 };
+import { REG, REG_LV } from './modes.js';
 export const BRANCHES = [
-  { name: 'Mahalle' }, { name: 'Sahil' }, { name: 'Berlin' },
+  { name: 'Mahalle', rule: '' },
+  { name: 'Sahil', rule: 'Hava sıcak, herkes ayran istiyor.' },
+  { name: 'Berlin', rule: 'Burada siparişler büyük, hesaplar da.' },
+  { name: 'Kapadokya', rule: 'Turist kafileleri sık sık kapına dayanıyor.' },
+  { name: 'Yayla', rule: 'Kuryeler durmuyor, paketler daha çok kazandırıyor.' },
+  { name: 'Stadyum', rule: 'Maç günü. Kalabalık çok, sabır az.' },
 ];
 
 const dist = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
 const CELL = 0.3, GX0 = -20, GZ0 = -7, GW = 134, GH = 60;
 
 export class Sim {
-  constructor(save, rng = Math.random) {
-    this.rng = rng;
+  constructor(save, rng = Math.random, rules = null) {
+    this.rng = rng; this.rules = rules; this.over = false; this.score = 0; this.left = rules?.dur || 0; this.lives = rules?.can || 0;
+    if (rules) save = { own: [...rules.own, ...rules.ekip], up: rules.up, step: 5, branch: rules.look || 0, crew: Object.fromEntries(rules.ekip.map((k, i) => [k, { n: '', g: i % 2 ? 'e' : 'k', t: '', l: i + 1 }])) };
     this.ev = [];
     this.t = 0;
     const s = save || {};
@@ -120,21 +127,24 @@ export class Sim {
     this.paket = { on: false, next: 18, t: 0, max: 60, need: null, total: 0, x: 0 };
     this.rush = 0; this.rushNext = 140;
     this.mgrT = 0;
-    this.mult = Math.pow(2.4, this.branch);
+    this.mult = rules ? 1 : Math.pow(2.4, this.branch); this.place = this.branch % BRANCHES.length;
+    this.reg = { ...(s.reg || {}) }; this.regNext = 35;   // müdavimler: kaç kez uğradı
+    if (rules) { this.spawnT = .5; this.paket.next = 4; if (rules.altin) this.spits.forEach((q, i) => q.goldNext = 6 + i * 9); }
     this.applyOwn();
-    if (this.step >= 5 && !this.mission) this.newMission();
+    if (this.step >= 5 && !this.mission && !rules) this.newMission();
   }
 
   // ---- yardımcılar
   emit(k, d) { this.ev.push({ k, ...d }); }
   has(id) { return this.own.has(id); }
   rand(a, b) { return a + this.rng() * (b - a); }
-  get capacity() { return 4 + this.up.tepsi; }
+  get capacity() { return this.rules?.tepsi || 4 + this.up.tepsi; }
   get staffMul() { return 1 + this.up.ekip * 0.14; }
-  get priceMul() { return this.mult * (1 + this.up.lezzet * 0.12) * (1 + 0.05 * Object.values(this.crew).filter(c => c.t === 'guler').length); }
+  get priceMul() { return this.mult * (1 + this.up.lezzet * 0.12) * (1 + this.regBonus) * (1 + 0.05 * Object.values(this.crew).filter(c => c.t === 'guler').length); }
   mulOf(id) { return this.staffMul * (this.crew[id]?.t === 'seri' ? 1.3 : 1); }
+  get regBonus() { let n = 0; for (const k in this.reg) n += REG_LV.filter(x => this.reg[k] >= x).length; return n * 0.01; }
   // işe alım: üç aday, seçim oyuncunun
-  pendingHire() { return PADS.find(p => p.staff && this.has(p.id) && !this.crew[p.id]) || null; }
+  pendingHire() { return this.rules ? null : PADS.find(p => p.staff && this.has(p.id) && !this.crew[p.id]) || null; }
   candidates() {
     const used = new Set(Object.values(this.crew).map(c => c.n));
     return Object.keys(TRAITS).map(t => { const g = this.rng() < 0.5 ? 'e' : 'k', pool = NAMES[g].filter(n => !used.has(n)), n = pool[(this.rng() * pool.length) | 0]; used.add(n); return { n, g, t, l: (this.rng() * 6) | 0 }; });
@@ -144,10 +154,10 @@ export class Sim {
     if (c.t === 'tutum') { const n = Math.round(this.padCost(p) * 0.4); this.money += n; this.emit('refund', { n }); }
     this.emit('hired', { id });
   }
-  padCost(p) { return Math.round(p.cost * Math.pow(3.4, this.branch) / 10) * 10; }
+  padCost(p) { return Math.round(p.cost * ([1, 5, 19, 60, 180, 560][this.branch] || 560 * Math.pow(3.4, this.branch - 5)) / 10) * 10; }
   upCost(u) { return Math.round(u.base * Math.pow(u.k, this.up[u.id]) / 10) * 10; }
   openPads() {
-    if (this.step < 4) return [];
+    if (this.step < 4 || this.rules) return [];
     const rest = PADS.filter(p => !this.has(p.id));
     const out = [];
     for (const p of rest) {
@@ -165,7 +175,7 @@ export class Sim {
   carried(type) { let n = 0; for (const e of [this.player, ...this.staff]) if (e.bag) for (const b of e.bag) if (b === type) n++; return n; }
 
   save() {
-    return { v: 1, money: Math.floor(this.money), cash: Math.floor(this.cash), served: this.served, lost: this.lost, earned: Math.floor(this.earned), best: this.best, branch: this.branch, own: [...this.own], paid: this.paid, up: this.up, step: this.step, crew: this.crew, mission: this.mission, missionNo: this.missionNo, rate: this.rate };
+    return { v: 1, money: Math.floor(this.money), cash: Math.floor(this.cash), served: this.served, lost: this.lost, earned: Math.floor(this.earned), best: this.best, branch: this.branch, own: [...this.own], paid: this.paid, up: this.up, reg: this.reg, step: this.step, crew: this.crew, mission: this.mission, missionNo: this.missionNo, rate: this.rate };
   }
 
   applyOwn() {
@@ -279,7 +289,9 @@ export class Sim {
 
   // ---- ana döngü
   update(dt) {
+    if (this.over) return;
     this.t += dt;
+    if (this.rules?.dur && (this.left -= dt) <= 0) { this.left = 0; this.over = true; this.emit('over'); return; }
     this.uPlayer(dt); this.uStations(dt); this.uCustomers(dt); this.uService(dt); this.uStaff(dt); this.uPaket(dt); this.uFlow(dt);
   }
 
@@ -328,7 +340,7 @@ export class Sim {
     if (this.step === 3) this.next();
   }
   clean(s, who) {
-    s.dirty = false; s.claim = null; const n = s.tip; s.tip = 0; this.money += n; this.earned += n; this.track('clean', 1);
+    s.dirty = false; s.claim = null; const n = s.tip; s.tip = 0; this.money += n; this.earned += n; this.track('clean', 1); this.point('earn', n);
     this.emit('clean', { x: s.x, z: s.z, n, me: !!who.player });
   }
   buy(p) {
@@ -356,6 +368,8 @@ export class Sim {
     src[from]--; e.bag.push(type); return true;
   }
   drop(e, type) { const i = e.bag.lastIndexOf(type); if (i < 0) return false; e.bag.splice(i, 1); return true; }
+  // kurye beklerken onun siparişine ayrılan ürünler kasaya düşmez
+  reserved(e, t) { const P = this.paket; if (!e.player || !P.on || !(P.need[t] > 0)) return false; let n = 0; for (const b of e.bag) if (b === t) n++; return n <= P.need[t]; }
   interact(e, zone) {
     const k = zone.slice(0, -1), i = +zone.slice(-1), who = e.player ? 'p' : e.uid;
     if (k === 'spit') { const s = this.spits[i]; if (e.player) { s.busy = 1; e.act = 'carve'; } if (e.cd <= 0 && this.take(e, s, 'et', 'tray')) { e.cd = 0.09; this.emit('move', { type: 'et', from: zone, to: who }); } return; }
@@ -369,7 +383,7 @@ export class Sim {
     if (e.cd > 0) return;
     if (zone === 'fryer' && this.take(e, this.fryer, 'patates', 'tray')) { e.cd = 0.1; this.emit('move', { type: 'patates', from: zone, to: who }); }
     if (zone === 'fridge' && this.take(e, this.fridge, 'ayran', 'tray')) { e.cd = 0.1; this.emit('move', { type: 'ayran', from: zone, to: who }); }
-    if (zone === 'kasa') for (const t of ['durum', 'patates', 'ayran']) if (this.stock[t] < STOCK_CAP && this.drop(e, t)) { this.stock[t]++; e.cd = 0.08; this.emit('move', { type: t, from: who, to: 'kasa' }); break; }
+    if (zone === 'kasa') for (const t of ['durum', 'patates', 'ayran']) if (this.stock[t] < STOCK_CAP && !this.reserved(e, t) && this.drop(e, t)) { if (this.rules?.k !== 'paket') this.stock[t]++; e.cd = 0.08; this.emit('move', { type: t, from: who, to: 'kasa' }); break; }
     if (zone === 'paket' && this.paket.on && this.paket.ready) for (const t in this.paket.need) if (this.paket.need[t] > 0 && this.drop(e, t)) { this.paket.need[t]--; e.cd = 0.1; this.emit('move', { type: t, from: who, to: 'paket' }); break; }
   }
 
@@ -377,11 +391,11 @@ export class Sim {
     this.spits.forEach((s, i) => {
       if (i && !this.has('spit1')) return;
       if (s.swap > 0) { s.swap -= dt; if (s.swap <= 0) s.left = 60; s.busy = 0; return; }
-      if (s.gold > 0) s.gold -= dt; else if (this.step >= 5 && (s.goldNext -= dt) <= 0) { s.gold = 8; s.goldNext = this.rand(38, 60); this.emit('gold', { i }); }
+      if (s.gold > 0) s.gold -= dt; else if (this.step >= 5 && (s.goldNext -= dt) <= 0) { s.gold = this.rules?.altin ? 7 : 8; s.goldNext = this.rules?.altin ? this.rand(7, 12) : this.rand(38, 60); this.emit('gold', { i }); }
       const ates = 1 + this.up.ates * 0.16; let r = 0;
       if (s.busy) r += 1.5; if (this.atWork('carver' + i)) r += 0.62 * this.mulOf('carver' + i);
       s.working = r > 0 && s.tray < s.cap;
-      if (s.working) { s.prog += r * ates * dt; if (s.prog >= 1) { s.prog = 0; const n = Math.min(s.cap - s.tray, s.gold > 0 ? 2 : 1); s.tray += n; s.left -= n; this.emit('cut', { i, gold: s.gold > 0, me: s.busy }); if (s.gold > 0 && s.busy) this.track('gold', n); if (s.left <= 0) { s.swap = 1.6; this.emit('swap', { i }); } } }
+      if (s.working) { s.prog += r * ates * dt; if (s.prog >= 1) { s.prog = 0; const n = Math.min(s.cap - s.tray, s.gold > 0 ? 2 : 1); s.tray += n; s.left -= n; this.emit('cut', { i, gold: s.gold > 0, me: s.busy }); if (s.gold > 0 && s.busy) { this.track('gold', n); this.point('gold', n); } if (s.left <= 0) { s.swap = 1.6; this.emit('swap', { i }); } } }
       s.busy = 0;
     });
     this.wraps.forEach((w, i) => {
@@ -395,20 +409,39 @@ export class Sim {
     auto(this.fryer, 'fryer', 0.42 * (1 + this.up.ates * 0.1), 'fry'); auto(this.fridge, 'fridge', 0.6 * (1 + this.up.ekip * 0.08), 'cold');
   }
 
+  point(k, n, abs) { const R = this.rules; if (!R || (R.k !== k && !(R.k === 'dayan' && k === 'serve'))) return; this.score = abs ? Math.max(this.score, n) : this.score + n; }
+  spawnRegular() {
+    const have = r => !r.o || (r.o.patates ? this.has('fryer') : 1) && (r.o.ayran ? this.has('fridge') : 1), pool = REG.filter(have);
+    // tanışılmayanlar öne geçer
+    const fresh = pool.filter(r => !this.reg[r.k]), r = (fresh.length && this.rng() < 0.6 ? fresh : pool)[(this.rng() * (fresh.length && this.rng() < 0.6 ? fresh.length : pool.length)) | 0] || pool[0];
+    const need = r.o ? { ...r.o } : { durum: 1 + ((this.rng() * 3) | 0), ...(this.has('fryer') && this.rng() < 0.6 ? { patates: 1 + ((this.rng() * 2) | 0) } : {}), ...(this.has('fridge') && this.rng() < 0.6 ? { ayran: 1 + ((this.rng() * 2) | 0) } : {}) };
+    const c = this.addCust(need, r.p); c.reg = r.k; c.x_ = r.x; this.emit('regular', { reg: r.k, uid: c.uid }); return c;
+  }
+  addCust(need, pat) {
+    const side = this.rng() < 0.5 ? -1 : 1, c = { uid: this.uid++, look: (this.rng() * 24) | 0, x: side * this.rand(13, 17), z: this.rand(7.3, 8.4), a: 0, path: [], st: 'queue', need, order: { ...need }, max: pat, pat, speed: 0 };
+    this.cust.push(c); this.queue.push(c); return c;
+  }
   spawn() {
-    const side = this.rng() < 0.5 ? -1 : 1, vip = this.step >= 5 && this.served > 25 && this.rng() < 0.05;
+    const R = this.rules, pl = R ? -1 : this.place;
+    if (!R && this.step >= 5 && this.has('cashier') && this.regNext <= 0) { this.regNext = this.rand(50, 85); this.spawnRegular(); return; }
+    if (R) {
+      const need = { durum: this.rng() < R.buyuk ? 2 : 1 }; if (R.k === 'dayan') need.durum += (this.rng() < this.t / 150 ? 1 : 0) + (this.rng() < (this.t - 120) / 240 ? 1 : 0); if (this.has('fryer') && this.rng() < 0.5) need.patates = 1; if (this.has('fridge') && this.rng() < 0.6) need.ayran = 1;
+      const hard = R.k === 'dayan' ? Math.max(0.3, 1 - this.t / (R.rampa ? 420 : 340)) : 1; this.addCust(need, R.pat * hard); return;
+    }
+    const vip = this.step >= 5 && this.served > 25 && this.rng() < 0.05;
     const need = { durum: this.step < 5 ? 1 : (this.rng() < 0.28 + this.up.nam * 0.03 ? 2 : 1) };
-    if (this.has('fryer') && this.rng() < 0.5) need.patates = 1;
-    if (this.has('fridge') && this.rng() < 0.6) need.ayran = 1;
+    if (pl === 2 && this.rng() < 0.45) need.durum++;
+    if (this.has('fryer') && this.rng() < (pl === 2 ? 0.65 : 0.5)) need.patates = 1;
+    if (this.has('fridge') && this.rng() < (pl === 1 ? 0.95 : 0.6)) need.ayran = pl === 1 && this.rng() < 0.4 ? 2 : 1;
     if (vip) need.durum = 2;
-    const c = { uid: this.uid++, look: (this.rng() * 24) | 0, x: side * this.rand(13, 17), z: this.rand(7.3, 8.4), a: 0, path: [], st: 'queue', need, order: { ...need }, max: vip ? 22 : 32, pat: 0, vip, speed: 0 };
-    c.pat = c.max; this.cust.push(c); this.queue.push(c);
+    const c = this.addCust(need, vip ? 20 : pl === 5 ? 17 : 26 - Math.max(0, pl)); c.vip = vip;
   }
   uCustomers(dt) {
-    const nPads = this.own.size, cap = this.step < 5 ? 3 : 8;
-    this.spawnT -= dt * (this.rush > 0 ? 2.6 : 1);
+    if (!this.rules) this.regNext -= dt; const nPads = this.own.size, cap = this.step < 5 ? 3 : 8;
+    if (!this.rules || this.rules.every) this.spawnT -= dt * (this.rush > 0 ? 2.6 : 1);
     if (this.spawnT <= 0 && this.queue.length < cap) {
-      this.spawn(); this.spawnT = Math.max(1.05, (5.4 - nPads * 0.13) * Math.pow(0.89, this.up.nam)) * this.rand(0.75, 1.25);
+      this.spawn(); this.spawnT = Math.max(1.05, (5.4 - nPads * 0.13) * Math.pow(0.89, this.up.nam) * (this.place === 5 ? 0.75 : 1)) * this.rand(0.75, 1.25);
+      if (this.rules) this.spawnT = Math.max(0.6, this.rules.every * (this.rules.k === 'dayan' ? Math.max(0.2, 1 - this.t / (this.rules.rampa ? 300 : 240)) : 1 - 0.25 * Math.min(1, this.t / 100))) * this.rand(0.85, 1.15);
     }
     this.queue.forEach((c, i) => { const [x, z] = slotPos(i); if (c.gx !== x || c.gz !== z) this.go(c, x, z); });
     for (const c of this.cust) {
@@ -439,9 +472,10 @@ export class Sim {
       if (!Object.values(c.need).some(n => n > 0)) {
         const fast = c.pat > c.max * 0.45; this.combo = fast ? this.combo + 1 : 0; this.best = Math.max(this.best, this.combo);
         let n = 0; for (const t in c.order) n += PRICE[t] * c.order[t];
-        n = Math.round(n * this.priceMul * (1 + Math.min(20, this.combo) * 0.02) * (c.vip ? 3 : 1));
+        n = Math.round(n * this.priceMul * (1 + Math.min(20, this.combo) * 0.02) * (c.vip ? 3 : 1) * (c.x_ || 1));
         this.cash += n; this.earned += n; this.served++; this.serveCd = 0.35; this.queue.shift();
-        this.track('serve', 1); this.track('combo', this.combo, true);
+        this.track('serve', 1); if (fast) this.track('combo', 1); else this.miss(); this.point('serve', 1); this.point('earn', n); this.point('combo', this.combo, true);
+        if (c.reg) { const o = REG_LV.filter(x => (this.reg[c.reg] || 0) >= x).length; this.reg[c.reg] = (this.reg[c.reg] || 0) + 1; const l = REG_LV.filter(x => this.reg[c.reg] >= x).length; if (l > o) { const g = Math.round(150 * l * this.mult); this.money += g; this.emit('heart', { reg: c.reg, l, g }); } }
         this.emit('pay', { n, x: c.x, z: c.z, combo: this.combo, vip: c.vip, uid: c.uid });
         if (this.step === 2) this.next();
         const free = []; for (const t of this.tables) if (t.own) for (const s of t.seats) if (!s.cust && !s.dirty) free.push(s);
@@ -450,7 +484,11 @@ export class Sim {
         return;
       }
     }
-    if (c.pat <= 0) { this.queue.shift(); c.angry = true; this.lost++; if (this.combo > 2) this.emit('comboLost'); this.combo = 0; this.emit('lost', { x: c.x, z: c.z, uid: c.uid }); this.leave(c); }
+    // dayanma modunda sıranın arkası da sabırsızlanır
+    if (this.rules?.k === 'dayan') for (let i = 1; i < Math.min(5, this.queue.length); i++) { const q = this.queue[i]; q.pat -= dt * 0.55; if (q.pat <= 0) { this.queue.splice(i, 1); this.walkout(q); return; } }
+    if (c.pat <= 0) { this.queue.shift(); this.walkout(c); }
+  }
+  walkout(c) { { c.angry = true; this.lost++; this.miss(); if (this.rules?.can && --this.lives <= 0) { this.over = true; this.emit('over'); } if (this.combo > 2) this.emit('comboLost'); this.combo = 0; this.emit('lost', { x: c.x, z: c.z, uid: c.uid }); this.leave(c); }
   }
 
   uStaff(dt) {
@@ -540,12 +578,12 @@ export class Sim {
     const P = this.paket; if (!this.has('paket')) return;
     if (!P.on) { P.x += (0 - P.x) * Math.min(1, dt * 2); if ((P.next -= dt) <= 0) {
       P.on = true; P.ready = false; P.arr = 0; P.need = { durum: 2 + ((this.rng() * 3) | 0) }; if (this.has('fryer')) P.need.patates = 1 + ((this.rng() * 2) | 0); if (this.has('fridge')) P.need.ayran = 1 + ((this.rng() * 2) | 0);
-      P.order = { ...P.need }; P.total = 0; for (const t in P.need) P.total += PRICE[t] * P.need[t]; P.total = Math.round(P.total * this.priceMul * 2.2); P.t = P.max; this.emit('rider');
+      P.order = { ...P.need }; P.total = 0; for (const t in P.need) P.total += PRICE[t] * P.need[t]; P.total = Math.round(P.total * this.priceMul * (this.place === 4 && !this.rules ? 3 : 2.2)); P.t = P.max; this.emit('rider');
     } return; }
     P.x += (1 - P.x) * Math.min(1, dt * 2.4); if (P.x > 0.97) P.ready = true; if (!P.ready) return;
     P.t -= dt;
-    if (!Object.values(P.need).some(n => n > 0)) { this.money += P.total; this.earned += P.total; this.track('paket', 1); this.emit('paket', { n: P.total }); P.on = false; P.next = this.rand(28, 45); }
-    else if (P.t <= 0) { this.emit('paketLost'); P.on = false; P.next = this.rand(25, 40); }
+    if (!Object.values(P.need).some(n => n > 0)) { this.money += P.total; this.earned += P.total; this.track('paket', 1); this.point('paket', 1); this.point('earn', P.total); this.emit('paket', { n: P.total }); P.on = false; P.next = this.rules?.kurye ? 1.5 : this.place === 4 ? this.rand(12, 20) : this.rand(28, 45); }
+    else if (P.t <= 0) { this.emit('paketLost'); P.on = false; P.next = this.rules ? 1.5 : this.rand(25, 40); }
   }
 
   // öğretici, görevler, yoğunluk
@@ -561,16 +599,17 @@ export class Sim {
     m.cur = abs ? Math.max(m.cur, n) : m.cur + n;
     if (m.cur >= m.goal) { m.cur = m.goal; m.done = true; this.emit('missionDone', { prize: m.prize }); }
   }
+  miss() { const m = this.mission; if (m && m.k === 'combo' && !m.done) m.cur = 0; }
   claim() { const m = this.mission; if (!m?.done) return 0; this.money += m.prize; this.missionNo++; this.mission = null; this.newMission(); this.emit('claim', { n: m.prize }); return m.prize; }
   uFlow(dt) {
     if (this.step === 0 && this.player.bag.length >= 2) this.next();
     else if (this.step === 1 && this.player.bag.includes('durum')) this.next();
     if (this.rush > 0) { this.rush -= dt; if (this.rush <= 0) { this.rush = 0; this.emit('rushEnd'); } }
-    else if (this.has('cashier') && (this.rushNext -= dt) <= 0) { this.rush = 26; this.rushNext = this.rand(150, 210); this.emit('rush'); }
+    else if (!this.rules && this.has('cashier') && (this.rushNext -= dt) <= 0) { this.rush = 26; this.rushNext = this.place === 3 ? this.rand(60, 90) : this.rand(150, 210); this.emit('rush'); }
     this._re = (this._re ?? this.earned); this._rt = (this._rt || 0) + dt;
     if (this._rt >= 20) { const r = (this.earned - this._re) / this._rt; this.rate = this.rate ? this.rate * 0.7 + r * 0.3 : r; this._re = this.earned; this._rt = 0; }
   }
-  offline(sec) { if (!(this.has('cashier') && this.has('carver0') && this.has('wrapper0'))) return 0; return Math.floor(Math.min(sec, 7200) * this.rate * 0.3); }
+  offline(sec) { if (!(sec > 0) || !(this.has('cashier') && this.has('carver0') && this.has('wrapper0'))) return 0; return Math.floor(Math.min(sec, 7200) * this.rate * 0.3); }
   // Hedef oku
   target() {
     if (this.step === 0) return L.spits[0].zone; if (this.step === 1) return L.wraps[0].zone;

@@ -29,9 +29,10 @@ export class View {
     this.reset(sim); this.resize();
   }
   reset(sim) {
-    this.sim = sim; if (this.scene) this.scene.traverse(o => { if (o.geometry && !o.geometry.keep) o.geometry.dispose?.(); if (o.material?.map) o.material.map.dispose(); });
+    this.floats.clear?.();
+    this.sim = sim; if (this.scene) this.scene.traverse(o => { if (o.geometry && !o.geometry.keep) o.geometry.dispose?.(); if (o.isInstancedMesh) o.dispose(); if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } });
     const S = this.scene = new T.Scene(); this.texs.clear();
-    const pm = new T.PMREMGenerator(this.R); S.environment = pm.fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .24; pm.dispose();
+    if (!this.env) { const pm = new T.PMREMGenerator(this.R); this.env = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose(); } S.environment = this.env; S.environmentIntensity = .24;
     this.world = buildWorld(S, sim.branch, this.opts.name()); const th = this.world.th;
     S.add(new T.HemisphereLight(...th.hemi)); const sun = this.sun = new T.DirectionalLight(...th.sun); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.near = 1; sc.far = 60; sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 3; S.add(sun, sun.target);
     this.B = {}; for (const k of ['et', 'durum', 'patates', 'ayran', 'cash', 'cop']) this.B[k] = new Batch(S, M.itemGeo[k](), k === 'cash' ? 160 : 90);
@@ -43,7 +44,7 @@ export class View {
     add('spit0', M.spit(), L.spits[0].x, L.spits[0].z); add('wrap0', M.wrapBench(), L.wraps[0].x, L.wraps[0].z); add('counter', M.counter(), 0, -1.25);
     this.lot = gardenLot(th); S.add(this.lot); this.own = new Set(); this.addE = add;
     this.moped = M.moped(); this.moped.visible = false; S.add(this.moped);
-    this.me = M.makeChar('usta', M.USTA); S.add(this.me); this.me.position.set(sim.player.x, 0, sim.player.z);
+    this.me = this.makeMe(); S.add(this.me); this.me.position.set(sim.player.x, 0, sim.player.z);
     // etkileşim alanları
     this.zones = {}; const Z = (id, at, label, ic, r = 1.56) => { const t = canvasTex(256, 256, g => { g.fillStyle = 'rgba(255,255,255,.62)'; g.beginPath(); g.arc(128, 128, 118, 0, 7); g.fill(); g.strokeStyle = th.wall; g.lineWidth = 9; g.setLineDash([26, 17]); g.beginPath(); g.arc(128, 128, 117, 0, 7); g.stroke(); icon(g, ic, 128, 98, 96); g.fillStyle = C.navy; g.font = `800 35px ${FONT}`; g.textAlign = 'center'; g.fillText(label, 128, 194); }); const m = new T.Mesh(new T.PlaneGeometry(r, r), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, opacity: .8 })); m.rotation.x = -Math.PI / 2; m.position.set(at[0], .022, at[1]); m.renderOrder = 1; const ring = new T.Mesh(new T.PlaneGeometry(r * 1.2, r * 1.2), ringMat(C.orange)); ring.rotation.x = -Math.PI / 2; ring.position.set(at[0], .03, at[1]); ring.renderOrder = 2; S.add(m, ring); this.zones[id] = { m, ring, k: 0 }; };
     Z('spit0', L.spits[0].zone, 'KES', 'et'); Z('spit1', L.spits[1].zone, 'KES', 'et'); Z('wrap0', L.wraps[0].zone, 'SAR', 'durum'); Z('wrap1', L.wraps[1].zone, 'SAR', 'durum'); Z('fryer', L.fryer.zone, 'AL', 'patates'); Z('fridge', L.fridge.zone, 'AL', 'ayran'); Z('kasa', L.kasa.zone, 'BIRAK', 'durum'); Z('paket', L.paket.zone, 'PAKET', 'durum'); Z('cash', L.cash.zone, 'TOPLA', 'cash', 1.3);
@@ -56,6 +57,8 @@ export class View {
     this.ask = [0, 1].map(() => { const m = this.sprite(.8); m.material.map = canvasTex(128, 144, g => { g.fillStyle = '#fff'; g.beginPath(); g.roundRect(8, 6, 112, 108, 36); g.fill(); g.beginPath(); g.moveTo(48, 110); g.lineTo(80, 110); g.lineTo(64, 136); g.fill(); icon(g, 'et', 64, 62, 86); }); return m; });
     this.syncOwn(true); this.R.compile(S, this.cam);
   }
+  makeMe() { const [k, l] = this.opts.outfit(); return M.makeChar('usta-' + k, { ...M.USTA, ...l }); }
+  dress() { const o = this.me; this.scene.remove(o); this.me = this.makeMe(); this.me.position.copy(o.position); this.me.rotation.copy(o.rotation); this.scene.add(this.me); }
   sprite(s) { const m = new T.Sprite(new T.SpriteMaterial({ transparent: true, depthTest: false, depthWrite: false })); m.scale.setScalar(s); m.renderOrder = 10; m.visible = false; m.center.set(.5, 0); this.scene.add(m); return m; }
   resize() {
     const w = innerWidth, h = innerHeight; this.R.setPixelRatio(this.dpr); this.R.setSize(w, h, false); this.cam.aspect = w / h; this.w = w; this.h = h;
@@ -90,11 +93,13 @@ export class View {
   float(txt, x, y, z, cls = '') { this.floats.add(txt, x, y, z, cls); }
   emoji(type, uid) { const c = this.chars.get(uid); if (!c || this.emo.length > 8) return; const s = this.sprite(.5); s.material.map = this.tex('e' + type, 128, 128, g => icon(g, type, 64, 64, 118)); s.material.needsUpdate = true; this.emo.push({ s, uid, t: 0 }); }
   tex(k, w, h, d) { let t = this.texs.get(k); if (!t) { t = canvasTex(w, h, d); this.texs.set(k, t); if (this.texs.size > 160) { const [ok, ot] = this.texs.entries().next().value; this.texs.delete(ok); ot.dispose(); } } return t; }
-  bubble(sp, need, order, x, y, z, k, vip, scale = 1) {
-    const list = Object.keys(order), key = 'b' + list.map(t => t[0] + need[t]).join('') + (vip ? 'v' : '') + Math.round(k * 24), w = 60 + list.length * 118;
+  bubble(sp, need, order, x, y, z, k, vip, scale = 1, reg = null) {
+    const im = reg && this.opts.sticker(reg), ox = im ? 118 : 0;
+    const list = Object.keys(order), key = 'b' + list.map(t => t[0] + need[t]).join('') + (vip ? 'v' : '') + (im ? reg : '') + Math.round(k * 24), w = 60 + list.length * 118 + ox;
     const t = this.tex(key, w, 176, g => {
       g.shadowColor = 'rgba(20,39,90,.28)'; g.shadowBlur = 10; g.shadowOffsetY = 4; g.fillStyle = vip ? '#ffd21f' : '#fff'; g.beginPath(); g.roundRect(12, 10, w - 24, 132, 40); g.fill(); g.beginPath(); g.moveTo(w / 2 - 17, 138); g.lineTo(w / 2 + 17, 138); g.lineTo(w / 2, 164); g.fill(); g.shadowColor = 'transparent';
-      list.forEach((q, i) => { const cx = 30 + 59 + i * 118; if (need[q] > 0) { icon(g, q, cx - (need[q] > 1 ? 23 : 0), 66, need[q] > 1 ? 74 : 84); if (need[q] > 1) { g.fillStyle = C.navy; g.font = `900 46px ${FONT}`; g.textAlign = 'center'; g.fillText(need[q], cx + 30, 84); } } else icon(g, 'ok', cx, 68, 76); });
+      if (im) g.drawImage(im, 22, 14, 104, 104);
+      list.forEach((q, i) => { const cx = 30 + 59 + ox + i * 118; if (need[q] > 0) { icon(g, q, cx - (need[q] > 1 ? 23 : 0), 66, need[q] > 1 ? 74 : 84); if (need[q] > 1) { g.fillStyle = C.navy; g.font = `900 46px ${FONT}`; g.textAlign = 'center'; g.fillText(need[q], cx + 30, 84); } } else icon(g, 'ok', cx, 68, 76); });
       g.fillStyle = 'rgba(20,39,90,.13)'; g.beginPath(); g.roundRect(38, 119, w - 76, 12, 6); g.fill(); g.fillStyle = k > .5 ? '#35b35f' : k > .25 ? '#ff9a1a' : '#e2412e'; g.beginPath(); g.roundRect(38, 119, Math.max(12, (w - 76) * k), 12, 6); g.fill();
     });
     if (sp.material.map !== t) { sp.material.map = t; sp.material.needsUpdate = true; } sp.visible = true; sp.position.set(x, y, z); const f = .0044 * scale * (this.dist / 22); sp.scale.set(w * f, 176 * f, 1);
@@ -133,7 +138,7 @@ export class View {
     for (const b of this.ask) b.visible = false; for (const e of s.staff) if (e.role === 'wrapper' && s.crew[e.id]) { const w = s.wraps[e.i]; e.dry = e.st === 'idle' && !w.in && !w.out ? (e.dry || 0) + dt : 0; if (e.dry > 1.5) { const b = this.ask[e.i]; b.visible = true; b.position.set(e.x, 1.6 + Math.sin(t * 4) * .05, e.z); } }
     // müşteriler
     for (const e of s.cust) {
-      const look = e.vip ? M.VIP : M.LOOKS[e.look], c = this.char(e, look, e.vip ? 'vip' : 'c' + e.look), eat = e.st === 'eat', hold = e.hold && !eat && (e.st === 'seat' || e.bagged); this.anim(c, e.speed, dt, hold, eat ? 'eat' : '', eat);
+      const look = e.reg ? M.REGLOOK[e.reg] : e.vip ? M.VIP : M.LOOKS[e.look], c = this.char(e, look, e.reg ? 'm' + e.reg : e.vip ? 'vip' : 'c' + e.look), eat = e.st === 'eat', hold = e.hold && !eat && (e.st === 'seat' || e.bagged); this.anim(c, e.speed, dt, hold, eat ? 'eat' : '', eat);
       if (hold) { const h = this.hand(c, 0); B.durum.put(h[0], h[1], h[2], e.a); if (e.order.ayran) B.ayran.put(h[0] + .12, h[1] + .14, h[2], 0, .9); if (e.order.patates) B.patates.put(h[0] - .1, h[1] + .14, h[2], 0, .9); }
       if (eat) { const q = e.seat, dx = q.side * .28, tx = q.x - q.side * .85 + dx; B.durum.put(tx, .71, q.z + .06, q.side > 0 ? 0 : Math.PI); if (e.order.ayran) B.ayran.put(tx, .71, q.z - .24); if (e.order.patates) B.patates.put(tx, .71, q.z + .3); }
     }
@@ -159,7 +164,7 @@ export class View {
     // kurye
     const P = s.paket; if (s.has('paket')) { const r = this.chars.get('rider') || (() => { const c = M.makeChar('rider', M.RIDER); S.add(c); this.chars.set('rider', c); return c; })(); const X = P.x; this.moped.visible = r.visible = X > .02; this.moped.position.set(-7.5, 0, 8.6 - 8.1 * X); this.moped.rotation.y = P.on ? Math.PI : 0; const off = P.ready && P.on; r.position.x += ((off ? L.paket.rider[0] : -7.5) - r.position.x) * Math.min(1, dt * 7); r.position.z = off ? r.position.z + (L.paket.rider[1] - r.position.z) * Math.min(1, dt * 7) : this.moped.position.z + (P.on ? .2 : -.2); r.rotation.y = off ? Math.PI / 2 : this.moped.rotation.y; this.anim(r, off ? 0 : 0, dt, 1, '', !off); if (!off) r.position.y = .36; }
     // balonlar
-    for (const b of this.bub) b.visible = false; s.queue.slice(0, 3).forEach((c, i) => { if (i && this.sim.step < 5) return; if (c.z < 5.5) this.bubble(this.bub[i], c.need, c.order, c.x, 1.62 + (c.vip ? .15 : 0), c.z, Math.max(0, c.pat / c.max), c.vip, i ? .68 : 1); }); if (P.on && P.ready) this.bubble(this.bub[4], P.need, P.order, L.paket.rider[0] + .3, 1.75, L.paket.rider[1], Math.max(0, P.t / P.max), false, 1.05);
+    for (const b of this.bub) b.visible = false; s.queue.slice(0, 3).forEach((c, i) => { if (i && this.sim.step < 5) return; if (c.z < 5.5) this.bubble(this.bub[i], c.need, c.order, c.x, 1.62 + (c.vip ? .15 : 0), c.z, Math.max(0, c.pat / c.max), c.vip, i ? .68 : 1, c.reg); }); if (P.on && P.ready) this.bubble(this.bub[4], P.need, P.order, L.paket.rider[0] + .3, 1.75, L.paket.rider[1], Math.max(0, P.t / P.max), false, 1.05);
     this.emo = this.emo.filter(e => { e.t += dt; const c = this.chars.get(e.uid); if (!c || e.t > 1.3) { S.remove(e.s); e.s.material.dispose(); return false; } e.s.visible = true; e.s.position.set(c.position.x, 1.55 + e.t * .5, c.position.z); e.s.scale.setScalar(.5 * back(Math.min(1, e.t * 5)) * (e.t > 1 ? (1.3 - e.t) / .3 : 1)); return true; });
     // alanlar
     for (const id in this.zones) { const z = this.zones[id], ok = !(id === 'spit1' || id === 'wrap1' || id === 'fryer' || id === 'fridge' || id === 'paket') || s.has(id), on = p.zone === id && !p.pad; z.m.visible = z.ring.visible = ok; if (!ok) continue; z.k += ((on ? 1 : 0) - z.k) * Math.min(1, dt * 12); z.m.material.opacity = .62 + z.k * .38; z.m.scale.setScalar(1 + z.k * .09); let pr = 0; const i = +id.slice(-1); if (id.startsWith('spit')) { const q = s.spits[i]; pr = q.gold > 0 ? q.gold / 8 : q.prog; z.ring.material.uniforms.c.value.set(q.gold > 0 ? C.yellow : C.orange); } if (id.startsWith('wrap')) pr = s.wraps[i].in ? s.wraps[i].prog : 0; if (id === 'fryer') pr = s.fryer.prog; if (id === 'fridge') pr = s.fridge.prog; z.ring.material.uniforms.p.value = pr; z.ring.material.uniforms.o.value = z.k > .05 || s.spits[i]?.gold > 0 && id.startsWith('spit') ? 1 : .0; }
@@ -190,10 +195,12 @@ export class View {
   }
   uCam(dt) {
     const p = this.sim.player, port = this.w / this.h < .8, tx = this.over ? 0 : port ? p.x * .92 : p.x * .75, tz = this.over ? -2 : (port ? p.z * .7 - .2 : p.z * .75 - 1.35), k = 1 - Math.exp(-dt * 4.5); this.focus.x += (tx - this.focus.x) * k; this.focus.z += (tz - this.focus.z) * k;
-    const d = this.dist = (this.dist || this.base) + (this.base * this.zoom - (this.dist || this.base)) * k, a = port ? .98 : .9; this.shake *= Math.exp(-dt * 8); const sh = this.shake * Math.sin(this.t * 60) * .1;
-    this.cam.position.set(this.focus.x + sh, Math.sin(a) * d + .5, this.focus.z + Math.cos(a) * d); this.cam.lookAt(this.focus.x + sh, .5, this.focus.z); this.scene.fog.near = d + 14; this.scene.fog.far = d + 52;
+    const d0 = this.dist = (this.dist || this.base) + (this.base * this.zoom - (this.dist || this.base)) * k, d = d0, a0 = port ? .98 : .9; if (this.intro > 0) this.intro = Math.max(0, this.intro - dt / 3.4); const iz = this.intro > 0 ? 1 - Math.pow(1 - Math.min(1, this.intro * 1.25), 3) : 0, ie = iz * iz * (3 - 2 * iz), a = a0 + (.24 - a0) * ie; this.shake *= Math.exp(-dt * 8); const sh = this.shake * Math.sin(this.t * 60) * .1;
+    this.cam.position.set(this.focus.x + sh, Math.sin(a) * d + .5, this.focus.z + Math.cos(a) * d); this.cam.lookAt(this.focus.x + sh, .5 + ie * 3.2, this.focus.z); this.scene.fog.near = d + 14; this.scene.fog.far = d + 52;
     const sx = Math.round(this.focus.x * 2) / 2, sz = Math.round(this.focus.z * 2) / 2, q = this.sun.shadow.camera, half = Math.max(12, d * .58); this.sun.position.set(sx - 9, 19, sz + 9); this.sun.target.position.set(sx, 0, sz); if (Math.abs(q.right - half) > .5) { q.left = q.bottom = -half; q.right = q.top = half; q.updateProjectionMatrix(); }
   }
+  // ekran dışındaki hedefin yönü
+  edge() { const s = this.sim, a = s.target(); if (!a) return null; const [x, y] = this.project(a[0], .3, a[1]), m = 34; if (x > m && x < this.w - m && y > 90 && y < this.h - m) return null; const cx = this.w / 2, cy = this.h / 2, dx = x - cx, dy = y - cy, k = Math.min((cx - m) / Math.abs(dx || 1), (dy < 0 ? cy - 130 : cy - 110) / Math.abs(dy || 1)); return [cx + dx * k, cy + dy * k, Math.atan2(dy, dx)]; }
   project(x, y, z) { _v.set(x, y, z).project(this.cam); return [(_v.x * .5 + .5) * this.w, (-_v.y * .5 + .5) * this.h, _v.z]; }
 }
 
